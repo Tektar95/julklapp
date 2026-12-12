@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Question</title>
+
+<style>
+
+body {
+    text-align: center;
+    font-family: Arial, sans-serif;
+    padding: 40px;
+}
+
+img {
+    width: 300px;
+    max-width: 100%;
+}
+
+input {
+    padding: 10px;
+    font-size: 18px;
+}
+
+button {
+    padding: 10px 20px;
+    font-size: 18px;
+}
+
+</style>
+</head>
+<body>
+
+<img src="yoda.jpg" alt="Yoda">
+
+<h2>
+Mhmmm, you good job did!
+</h2>
+
+<p>
+Question this you must answer right!
+</p>
+
+<p>
+According to The Hitchhiker's Guide to the Galaxy,
+What is the meaning of life?
+</p>
+
+<input
+    id="answer"
+    type="text"
+    placeholder="Your answer">
+
+<button onclick="checkAnswer()">
+Submit
+</button>
+
+<p id="result"></p>
+
+<script>
+
+function checkAnswer() {
+
+    const answer =
+        document.getElementById("answer")
+        .value
+        .trim();
+
+    if (answer === "42") {
+
+        window.location.href = "vinst.html";
+
+    } else {
+
+        document.getElementById("result")
+            .innerText =
+            "Hmmmm... wrong answer, that is.";
+
+    }
+}
+
+</script>
+
+</body>
+</html>
