@@ -2,61 +2,80 @@
 <html lang="sv">
 <head>
 <meta charset="UTF-8">
-<title>Pannkaka-detektor</title>
+<title>Challenge 1</title>
 <style>
 body {
     font-family: Arial, sans-serif;
     text-align: center;
-    padding: 50px;
+    padding: 40px;
 }
+
+video {
+    max-width: 800px;
+    width: 100%;
+}
+
+button {
+    padding: 10px 20px;
+    font-size: 18px;
+}
+
 #status {
-    font-size: 1.5em;
     margin-top: 20px;
+    font-size: 1.2em;
 }
 </style>
 </head>
 <body>
 
-<h1>🎤 Säg "pannkaka"</h1>
-<button id="start">Starta lyssning</button>
-<div id="status">Inte igång</div>
+<h1>Complete the sentence from this video</h1>
 
-<audio id="ljud" src="hemligt_meddelande.mp3"></audio>
+<video controls>
+    <source src="video.mp4" type="video/mp4">
+</video>
+
+<br><br>
+
+<button id="start">Start Listening</button>
+<div id="status">Waiting...</div>
 
 <script>
 const status = document.getElementById('status');
-const ljud = document.getElementById('ljud');
 
 document.getElementById('start').addEventListener('click', () => {
 
     const SpeechRecognition =
-      window.SpeechRecognition ||
-      window.webkitSpeechRecognition;
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
 
     if (!SpeechRecognition) {
-        status.textContent = "Din webbläsare stödjer inte taligenkänning.";
+        status.textContent =
+            "Speech recognition is not supported.";
         return;
     }
 
     const recognition = new SpeechRecognition();
-    recognition.lang = 'sv-SE';
+
+    recognition.lang = 'en-US';
     recognition.continuous = true;
 
     recognition.onstart = () => {
-        status.textContent = "Lyssnar...";
+        status.textContent = "Listening...";
     };
 
     recognition.onresult = (event) => {
+
         const text =
             event.results[event.results.length - 1][0]
             .transcript
             .toLowerCase();
 
-        status.textContent = `Hörde: ${text}`;
+        status.textContent = "Heard: " + text;
 
-        if (text.includes('pannkaka')) {
-            ljud.play();
-            status.textContent = "✅ PANNKAKA DETEKTERAD";
+        if (text.includes("give me names for fuck sake")) {
+
+            window.location.href = "yoda.html";
+
         }
     };
 
