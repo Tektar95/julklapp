@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<title>Pannkaka-detektor</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+    padding: 50px;
+}
+#status {
+    font-size: 1.5em;
+    margin-top: 20px;
+}
+</style>
+</head>
+<body>
+
+<h1>🎤 Säg "pannkaka"</h1>
+<button id="start">Starta lyssning</button>
+<div id="status">Inte igång</div>
+
+<audio id="ljud" src="hemligt_meddelande.mp3"></audio>
+
+<script>
+const status = document.getElementById('status');
+const ljud = document.getElementById('ljud');
+
+document.getElementById('start').addEventListener('click', () => {
+
+    const SpeechRecognition =
+      window.SpeechRecognition ||
+      window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+        status.textContent = "Din webbläsare stödjer inte taligenkänning.";
+        return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = 'sv-SE';
+    recognition.continuous = true;
+
+    recognition.onstart = () => {
+        status.textContent = "Lyssnar...";
+    };
+
+    recognition.onresult = (event) => {
+        const text =
+            event.results[event.results.length - 1][0]
+            .transcript
+            .toLowerCase();
+
+        status.textContent = `Hörde: ${text}`;
+
+        if (text.includes('pannkaka')) {
+            ljud.play();
+            status.textContent = "✅ PANNKAKA DETEKTERAD";
+        }
+    };
+
+    recognition.start();
+});
+</script>
+
+</body>
+</html>
