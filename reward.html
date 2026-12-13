@@ -4,7 +4,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>Your Prize!</title>
 
 <style>
@@ -28,7 +27,14 @@ h1 {
     text-shadow: 0 0 20px red;
 }
 
+.imageContainer {
+    position: relative;
+    display: inline-block;
+    max-width: 90vw;
+}
+
 img {
+    display: block;
     width: 600px;
     max-width: 90vw;
     max-height: 70vh;
@@ -36,6 +42,24 @@ img {
     border: 4px solid white;
     border-radius: 15px;
     box-shadow: 0 0 30px red;
+}
+
+/* Klickbar yta över fingret */
+.fingerLink {
+    position: absolute;
+
+    /* JUSTERA DESSA VÄRDEN FÖR ATT TRÄFFA FINGRET */
+    left: 45%;
+    top: 20%;
+    width: 15%;
+    height: 45%;
+
+    cursor: pointer;
+    z-index: 2;
+}
+
+.fingerLink:hover {
+    background: rgba(255,255,255,0.12);
 }
 </style>
 </head>
@@ -46,7 +70,16 @@ img {
 
 <p>Click this guys middle finger!</p>
 
-<img src="fyou.jpg" alt="Your prize">
+<div class="imageContainer">
+
+    <img src="fyou.jpg" alt="Your prize">
+
+    <a class="fingerLink"
+       href="bank.html"
+       aria-label="Click the middle finger">
+    </a>
+
+</div>
 
 </body>
 </html>
