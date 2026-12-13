@@ -1,68 +1,129 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voice Recognition</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+    padding: 50px;
+    background: #111;
+    color: white;
+}
+
+button {
+    padding: 15px 30px;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+#status {
+    margin-top: 25px;
+    font-size: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Voice Recognition</h1>
+
+<p>Press the button and say the secret phrase.</p>
+
+<button id="start">Start Listening</button>
+
+<div id="status">Waiting...</div>
+
 <script>
-const status = document.getElementById('status');
-const startButton = document.getElementById('start');
+document.addEventListener("DOMContentLoaded", () => {
 
-startButton.addEventListener('click', () => {
+    const status = document.getElementById("status");
+    const startButton = document.getElementById("start");
 
-    const SpeechRecognition =
-        window.SpeechRecognition ||
-        window.webkitSpeechRecognition;
+    startButton.addEventListener("click", () => {
 
-    if (!SpeechRecognition) {
-        status.textContent =
-            "Speech recognition is not supported in this browser.";
-        return;
-    }
+        const SpeechRecognition =
+            window.SpeechRecognition ||
+            window.webkitSpeechRecognition;
 
-    const recognition = new SpeechRecognition();
+        if (!SpeechRecognition) {
+            status.textContent =
+                "Speech recognition is not supported in this browser.";
+            return;
+        }
 
-    recognition.lang = 'en-US';
-    recognition.continuous = true;
-    recognition.interimResults = false;
+        const recognition = new SpeechRecognition();
 
-    recognition.onstart = () => {
-        status.textContent = "Listening...";
-        
-        setTimeout(() => {
+        recognition.lang = "en-US";
+        recognition.continuous = true;
+        recognition.interimResults = false;
+
+        startButton.disabled = true;
+
+        const timeout = setTimeout(() => {
             recognition.stop();
         }, 15000);
-    };
 
-    recognition.onresult = (event) => {
+        recognition.onstart = () => {
+            status.textContent = "Listening...";
+        };
 
-        const latestResult =
-            event.results[event.results.length - 1][0]
-            .transcript
-            .toLowerCase()
-            .trim();
+        recognition.onresult = (event) => {
 
-        console.log("Heard:", latestResult);
+            const latestResult =
+                event.results[event.results.length - 1][0]
+                .transcript
+                .toLowerCase()
+                .trim();
 
-        status.textContent = "Heard: " + latestResult;
+            console.log("Heard:", latestResult);
 
-        // Match the spoken phrase
-        if (
-            latestResult.includes("give me names for fuck sake") ||
-            latestResult.includes("give me names for f sake")
-        ) {
-            status.textContent = "Phrase detected!";
+            status.textContent = "Heard: " + latestResult;
 
-            setTimeout(() => {
-                window.location.href = "yoda.html";
-            }, 500);
+            if (
+                latestResult.includes("give me names for fuck sake") ||
+                latestResult.includes("give me names for f sake")
+            ) {
+                status.textContent = "Phrase detected!";
+
+                clearTimeout(timeout);
+                recognition.stop();
+
+                setTimeout(() => {
+                    window.location.href = "yoda.html";
+                }, 500);
+            }
+        };
+
+        recognition.onerror = (event) => {
+            status.textContent =
+                "Speech recognition error: " + event.error;
+        };
+
+        recognition.onend = () => {
+            clearTimeout(timeout);
+            startButton.disabled = false;
+
+            if (!status.textContent.includes("Phrase detected!")) {
+                status.textContent += " (stopped)";
+            }
+        };
+
+        try {
+            recognition.start();
+        } catch (error) {
+            clearTimeout(timeout);
+            startButton.disabled = false;
+            status.textContent = "Could not start: " + error.message;
         }
-    };
+    });
 
-    recognition.onerror = (event) => {
-        status.textContent =
-            "Speech recognition error: " + event.error;
-        console.error(event.error);
-    };
-
-    recognition.onend = () => {
-        status.textContent += " (stopped)";
-    };
-
-    recognition.start();
 });
 </script>
+
+</body>
+</html>
