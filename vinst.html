@@ -1,63 +1,73 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Winner</title>
 
 <style>
-
 body {
     text-align: center;
     padding: 50px;
     font-family: Arial, sans-serif;
     overflow: hidden;
-}
-
-img {
-    width: 300px;
+    margin: 0;
+    min-height: 100vh;
+    box-sizing: border-box;
+    position: relative;
 }
 
 #videoContainer {
     position: fixed;
     inset: 0;
     overflow: hidden;
-    z-index: -1;
+    z-index: 0;
+    pointer-events: none;
 }
 
 .flyingVideo {
     position: absolute;
-    width: 180px;
     border-radius: 12px;
-    opacity: 0.75;
+    opacity: 0.35;
+    pointer-events: none;
 }
 
-</style>
+.content {
+    position: relative;
+    z-index: 1;
+}
 
+img {
+    width: 300px;
+    max-width: 90%;
+}
+</style>
 </head>
+
 <body>
 
 <div id="videoContainer"></div>
 
-<h1>🎉 Congratulations, you've won! 🎉</h1>
+<div class="content">
+    <h1>🎉 Congratulations, you've won! 🎉</h1>
 
-<p>
-Scan the QR-code to redeem your prize.
-</p>
+    <p>Scan the QR-code to redeem your prize.</p>
 
-<button onclick="window.location.href='reward.html'">
-Redeem Prize
-</button>
+    <button onclick="window.location.href='reward.html'">
+        Redeem Prize
+    </button>
 
-<br><br>
+    <br><br>
 
-<img src="qr-placeholder.png" alt="QR Code">
+    <img src="qr-placeholder.png" alt="QR Code">
+</div>
 
 <script>
-
 const container = document.getElementById("videoContainer");
+const videos = [];
 
 for (let i = 0; i < 8; i++) {
-
     const video = document.createElement("video");
 
     video.src = "goodjob.mp4";
@@ -71,42 +81,52 @@ for (let i = 0; i < 8; i++) {
     const size = 120 + Math.random() * 120;
 
     video.style.width = size + "px";
-    video.style.left = Math.random() * (window.innerWidth - size) + "px";
-    video.style.top = Math.random() * (window.innerHeight - size) + "px";
 
     container.appendChild(video);
 
-    let x = parseFloat(video.style.left);
-    let y = parseFloat(video.style.top);
+    video.play().catch(error => {
+        console.log("Video autoplay failed:", error);
+    });
 
-    let dx = (Math.random() * 4) + 1;
-    let dy = (Math.random() * 4) + 1;
-
-    if (Math.random() > 0.5) dx *= -1;
-    if (Math.random() > 0.5) dy *= -1;
-
-    function animate() {
-
-        x += dx;
-        y += dy;
-
-        if (x <= 0 || x >= window.innerWidth - size) {
-            dx *= -1;
-        }
-
-        if (y <= 0 || y >= window.innerHeight - size) {
-            dy *= -1;
-        }
-
-        video.style.left = x + "px";
-        video.style.top = y + "px";
-
-        requestAnimationFrame(animate);
-    }
-
-    animate();
+    videos.push({
+        element: video,
+        x: Math.random() * (window.innerWidth - size),
+        y: Math.random() * (window.innerHeight - size),
+        dx: (Math.random() * 4 + 1) * (Math.random() > 0.5 ? 1 : -1),
+        dy: (Math.random() * 4 + 1) * (Math.random() > 0.5 ? 1 : -1),
+        size: size
+    });
 }
 
+function animate() {
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+
+    videos.forEach(v => {
+        const videoHeight = v.element.offsetHeight || v.size;
+
+        v.x += v.dx;
+        v.y += v.dy;
+
+        if (v.x <= 0 || v.x + v.size >= width) {
+            v.dx *= -1;
+        }
+
+        if (v.y <= 0 || v.y + videoHeight >= height) {
+            v.dy *= -1;
+        }
+
+        v.x = Math.max(0, Math.min(v.x, width - v.size));
+        v.y = Math.max(0, Math.min(v.y, height - videoHeight));
+
+        v.element.style.left = v.x + "px";
+        v.element.style.top = v.y + "px";
+    });
+
+    requestAnimationFrame(animate);
+}
+
+animate();
 </script>
 
 </body>
