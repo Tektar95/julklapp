@@ -101,12 +101,7 @@ document.addEventListener("DOMContentLoaded", () => {
             status.textContent = "Heard: " + latestResult;
 
             if (
-                latestResult.includes("give me names for fuck sake") ||
-                latestResult.includes("give me names for fuck's sake") ||
-                latestResult.includes("give me names for ***** sake") ||
-                latestResult.includes("give me names for ****** sake") ||
-                latestResult.includes("give me names for fucksake") ||
-                latestResult.includes("give me names for f sake")
+                latestResult.includes("give me names")
             ) {
                 status.textContent = "Phrase detected!";
 
