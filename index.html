@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,6 +13,14 @@ body {
     padding: 50px;
     background: #111;
     color: white;
+}
+
+video {
+    width: 100%;
+    max-width: 600px;
+    display: block;
+    margin: 25px auto;
+    border-radius: 10px;
 }
 
 button {
@@ -31,6 +39,15 @@ button {
 <body>
 
 <h1>Voice Recognition</h1>
+
+<p>Watch the clip and answer the question:</p>
+
+<video controls>
+    <source src="Batman1.mp4" type="video/mp4">
+    Your browser does not support video playback.
+</video>
+
+<h2>What is the next sentence in this clip?</h2>
 
 <p>Press the button and say the secret phrase.</p>
 
@@ -129,3 +146,4 @@ document.addEventListener("DOMContentLoaded", () => {
 
 </body>
 </html>
+```
