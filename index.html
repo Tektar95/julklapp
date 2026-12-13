@@ -1,44 +1,3 @@
-<!DOCTYPE html>
-<html lang="sv">
-<head>
-<meta charset="UTF-8">
-<title>Challenge 1</title>
-<style>
-body {
-    font-family: Arial, sans-serif;
-    text-align: center;
-    padding: 40px;
-}
-
-video {
-    max-width: 800px;
-    width: 100%;
-}
-
-button {
-    padding: 10px 20px;
-    font-size: 18px;
-}
-
-#status {
-    margin-top: 20px;
-    font-size: 1.2em;
-}
-</style>
-</head>
-<body>
-
-<h1>Complete the sentence from this video</h1>
-
-<video controls width="800">
-    <source src="Batman1.mp4" type="video/mp4">
-</video>
-
-<br><br>
-
-<button id="start">Record yourself here!</button>
-<div id="status">Waiting...</div>
-
 <script>
 const status = document.getElementById('status');
 
@@ -60,7 +19,15 @@ document.getElementById('start').addEventListener('click', () => {
     recognition.continuous = true;
 
     recognition.onstart = () => {
-        status.textContent = "Listening...";
+        status.textContent = "Listening for 15 seconds...";
+
+        setTimeout(() => {
+            recognition.stop();
+        }, 15000);
+    };
+
+    recognition.onend = () => {
+        status.textContent = "Stopped listening.";
     };
 
     recognition.onresult = (event) => {
@@ -73,15 +40,10 @@ document.getElementById('start').addEventListener('click', () => {
         status.textContent = "Heard: " + text;
 
         if (text.includes("give me names for f*** sake")) {
-
             window.location.href = "yoda.html";
-
         }
     };
 
     recognition.start();
 });
 </script>
-
-</body>
-</html>
