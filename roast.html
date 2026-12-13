@@ -43,6 +43,36 @@ h2 {
     margin-top: 30px;
     font-size: 26px;
 }
+
+input {
+    padding: 12px;
+    font-size: 18px;
+    border-radius: 6px;
+    border: 1px solid #888;
+    margin: 10px;
+    width: 280px;
+    max-width: 90%;
+}
+
+button {
+    padding: 12px 25px;
+    font-size: 18px;
+    cursor: pointer;
+    border-radius: 6px;
+    border: none;
+    background: white;
+    color: black;
+}
+
+button:hover {
+    background: #ddd;
+}
+
+#result {
+    font-weight: bold;
+    font-size: 20px;
+    margin-top: 20px;
+}
 </style>
 </head>
 
@@ -63,6 +93,62 @@ h2 {
 <h2>
     Vad roastar Isak Theo för i detta klippet?
 </h2>
+
+<p>Skriv ditt svar här:</p>
+
+<input
+    id="answer"
+    type="text"
+    placeholder="Ditt svar..."
+    onkeydown="if(event.key === 'Enter') checkAnswer()"
+>
+
+<br>
+
+<button onclick="checkAnswer()">Submit</button>
+
+<p id="result"></p>
+
+<script>
+
+function checkAnswer() {
+
+    const answer = document
+        .getElementById("answer")
+        .value
+        .trim()
+        .toLowerCase();
+
+    const result = document.getElementById("result");
+
+    if (answer === "") {
+        result.innerText = "Du måste skriva ett svar först!";
+        return;
+    }
+
+    const correct =
+        answer.includes("höger") ||
+        answer.includes("vänster") ||
+        answer.includes("riktning") ||
+        answer.includes("vilket håll");
+
+    if (correct) {
+
+        result.innerText = "Correct! 🎉";
+
+        setTimeout(() => {
+            window.location.href = "vinst.html";
+        }, 1000);
+
+    } else {
+
+        result.innerText =
+            "Hmmmm... try again! Think about the directions. 🤔";
+
+    }
+}
+
+</script>
 
 </body>
 </html>
