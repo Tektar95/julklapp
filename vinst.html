@@ -1,21 +1,23 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="sv">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Winner</title>
+<title>YOU ARE A WINNER!</title>
 
 <style>
+* {
+    box-sizing: border-box;
+}
+
 body {
-    text-align: center;
-    padding: 50px;
-    font-family: Arial, sans-serif;
-    overflow: hidden;
     margin: 0;
     min-height: 100vh;
-    box-sizing: border-box;
-    position: relative;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+    background: #080808;
+    color: white;
 }
 
 #videoContainer {
@@ -29,18 +31,58 @@ body {
 .flyingVideo {
     position: absolute;
     border-radius: 12px;
-    opacity: 0.35;
-    pointer-events: none;
+    opacity: 0.8;
+    object-fit: cover;
+    will-change: transform;
 }
 
 .content {
     position: relative;
-    z-index: 1;
+    z-index: 2;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+    background: rgba(0,0,0,0.12);
 }
 
-img {
-    width: 300px;
-    max-width: 90%;
+h1 {
+    font-size: clamp(30px, 6vw, 65px);
+    color: #ffe600;
+    text-shadow: 3px 3px 10px black;
+}
+
+p {
+    font-size: clamp(19px, 3vw, 28px);
+    font-weight: bold;
+    text-shadow: 2px 2px 8px black;
+}
+
+button {
+    margin-top: 25px;
+    padding: 22px 35px;
+    font-size: clamp(17px, 3vw, 25px);
+    font-weight: bold;
+    color: white;
+    background: #e60000;
+    border: 3px solid white;
+    border-radius: 15px;
+    cursor: pointer;
+    box-shadow: 0 0 25px red;
+    animation: pulse 1s infinite alternate;
+}
+
+button:hover {
+    background: #ff3333;
+    transform: scale(1.08);
+}
+
+@keyframes pulse {
+    from { box-shadow: 0 0 10px red; }
+    to { box-shadow: 0 0 35px red; }
 }
 </style>
 </head>
@@ -50,77 +92,81 @@ img {
 <div id="videoContainer"></div>
 
 <div class="content">
-    <h1>🎉 Congratulations, you've won! 🎉</h1>
+    <h1>🎉 CONGRATULATIONS! 🎉</h1>
 
-    <p>Scan the QR-code to redeem your prize.</p>
+    <p>
+        TRYCK PÅ KNAPPEN NEDAN FÖR ATT TA EMOT DITT PRIS!
+    </p>
 
     <button onclick="window.location.href='reward.html'">
-        Redeem Prize
+        🏆 TA EMOT DITT PRIS 🏆
     </button>
-
-    <br><br>
-
-    <img src="qr-placeholder.png" alt="QR Code">
 </div>
 
 <script>
 const container = document.getElementById("videoContainer");
 const videos = [];
 
-for (let i = 0; i < 8; i++) {
+const NUMBER_OF_VIDEOS = 40;
+
+for (let i = 0; i < NUMBER_OF_VIDEOS; i++) {
+
     const video = document.createElement("video");
 
-    video.src = "goodjob.mp4";
+    video.src = "Goodjob.mp4";
     video.autoplay = true;
     video.muted = true;
     video.loop = true;
     video.playsInline = true;
+    video.preload = "auto";
 
-    video.classList.add("flyingVideo");
+    video.className = "flyingVideo";
 
-    const size = 120 + Math.random() * 120;
+    const size = 60 + Math.random() * 180;
 
     video.style.width = size + "px";
+    video.style.height = size * 0.65 + "px";
 
     container.appendChild(video);
 
     video.play().catch(error => {
-        console.log("Video autoplay failed:", error);
+        console.log("Video playback:", error);
     });
 
     videos.push({
         element: video,
-        x: Math.random() * (window.innerWidth - size),
-        y: Math.random() * (window.innerHeight - size),
-        dx: (Math.random() * 4 + 1) * (Math.random() > 0.5 ? 1 : -1),
-        dy: (Math.random() * 4 + 1) * (Math.random() > 0.5 ? 1 : -1),
-        size: size
+        x: Math.random() * Math.max(0, window.innerWidth - size),
+        y: Math.random() * Math.max(0, window.innerHeight - size),
+        dx: (Math.random() * 5 + 1) * (Math.random() < 0.5 ? -1 : 1),
+        dy: (Math.random() * 5 + 1) * (Math.random() < 0.5 ? -1 : 1),
+        width: size,
+        height: size * 0.65
     });
 }
 
 function animate() {
+
     const width = window.innerWidth;
     const height = window.innerHeight;
 
     videos.forEach(v => {
-        const videoHeight = v.element.offsetHeight || v.size;
 
         v.x += v.dx;
         v.y += v.dy;
 
-        if (v.x <= 0 || v.x + v.size >= width) {
+        if (v.x <= 0 || v.x + v.width >= width) {
             v.dx *= -1;
         }
 
-        if (v.y <= 0 || v.y + videoHeight >= height) {
+        if (v.y <= 0 || v.y + v.height >= height) {
             v.dy *= -1;
         }
 
-        v.x = Math.max(0, Math.min(v.x, width - v.size));
-        v.y = Math.max(0, Math.min(v.y, height - videoHeight));
+        v.x = Math.max(0, Math.min(v.x, width - v.width));
+        v.y = Math.max(0, Math.min(v.y, height - v.height));
 
-        v.element.style.left = v.x + "px";
-        v.element.style.top = v.y + "px";
+        v.element.style.transform =
+            `translate(${v.x}px, ${v.y}px)`;
     });
 
     requestAnimationFrame(animate);
