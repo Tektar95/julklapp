@@ -10,15 +10,33 @@ body {
     text-align: center;
     padding: 50px;
     font-family: Arial, sans-serif;
+    overflow: hidden;
 }
 
 img {
     width: 300px;
 }
 
+#videoContainer {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    z-index: -1;
+}
+
+.flyingVideo {
+    position: absolute;
+    width: 180px;
+    border-radius: 12px;
+    opacity: 0.75;
+}
+
 </style>
+
 </head>
 <body>
+
+<div id="videoContainer"></div>
 
 <h1>🎉 Congratulations, you've won! 🎉</h1>
 
@@ -29,8 +47,67 @@ Scan the QR-code to redeem your prize.
 <button onclick="window.location.href='reward.html'">
 Redeem Prize
 </button>
-    
+
+<br><br>
+
 <img src="qr-placeholder.png" alt="QR Code">
+
+<script>
+
+const container = document.getElementById("videoContainer");
+
+for (let i = 0; i < 8; i++) {
+
+    const video = document.createElement("video");
+
+    video.src = "goodjob.mp4";
+    video.autoplay = true;
+    video.muted = true;
+    video.loop = true;
+    video.playsInline = true;
+
+    video.classList.add("flyingVideo");
+
+    const size = 120 + Math.random() * 120;
+
+    video.style.width = size + "px";
+    video.style.left = Math.random() * (window.innerWidth - size) + "px";
+    video.style.top = Math.random() * (window.innerHeight - size) + "px";
+
+    container.appendChild(video);
+
+    let x = parseFloat(video.style.left);
+    let y = parseFloat(video.style.top);
+
+    let dx = (Math.random() * 4) + 1;
+    let dy = (Math.random() * 4) + 1;
+
+    if (Math.random() > 0.5) dx *= -1;
+    if (Math.random() > 0.5) dy *= -1;
+
+    function animate() {
+
+        x += dx;
+        y += dy;
+
+        if (x <= 0 || x >= window.innerWidth - size) {
+            dx *= -1;
+        }
+
+        if (y <= 0 || y >= window.innerHeight - size) {
+            dy *= -1;
+        }
+
+        video.style.left = x + "px";
+        video.style.top = y + "px";
+
+        requestAnimationFrame(animate);
+    }
+
+    animate();
+}
+
+</script>
 
 </body>
 </html>
