@@ -1,6 +1,6 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="sv">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -49,30 +49,146 @@ p {
     box-shadow: 0 0 30px red;
 }
 
-/* Mannens långfinger */
 .fingerLink {
     position: absolute;
-
     left: 63%;
     top: 43%;
-
     width: 17%;
     height: 19%;
-
-    background: rgba(255, 0, 0, 0.5);
-    border: 2px solid yellow;
-
+    background: rgba(255, 0, 0, 0.0);
+    border: 2px solid transparent;
     cursor: pointer;
     z-index: 10;
 }
 
-    cursor: pointer;
-    z-index: 5;
-}
-
-/* Visar att fingret går att klicka */
 .fingerLink:hover {
     background: rgba(255,255,255,0.15);
+    border-color: yellow;
+}
+
+/* Prisfönster */
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.92);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.modal.show {
+    display: flex;
+}
+
+.prizeBox {
+    background: #171717;
+    border: 3px solid #ff3333;
+    border-radius: 25px;
+    padding: 25px;
+    width: min(500px, 100%);
+    box-shadow: 0 0 35px red;
+    animation: pop 0.4s ease;
+}
+
+@keyframes pop {
+    from {
+        transform: scale(0.7);
+        opacity: 0;
+    }
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.prizeBox h2 {
+    color: #ff3333;
+    font-size: 27px;
+}
+
+.prize {
+    width: 100%;
+    padding: 18px 10px;
+    margin: 10px 0;
+    border: 2px solid white;
+    border-radius: 15px;
+    font-size: 21px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.prize:hover {
+    transform: scale(1.04);
+    box-shadow: 0 0 20px white;
+}
+
+.money {
+    background: #145c28;
+    color: white;
+}
+
+.service {
+    background: #174b88;
+    color: white;
+}
+
+.airfryer {
+    background: #a64b0b;
+    color: white;
+}
+
+.close {
+    background: transparent;
+    color: #aaa;
+    border: none;
+    margin-top: 15px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+#result {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: rgba(0,0,0,0.96);
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 20px;
+}
+
+#result.show {
+    display: flex;
+}
+
+#result h2 {
+    color: gold;
+    font-size: clamp(30px, 7vw, 55px);
+    text-shadow: 0 0 25px orange;
+}
+
+#result p {
+    font-size: 25px;
+}
+
+.confetti {
+    position: fixed;
+    top: -20px;
+    font-size: 25px;
+    animation: fall 3s linear forwards;
+    pointer-events: none;
+    z-index: 300;
+}
+
+@keyframes fall {
+    to {
+        transform: translateY(110vh) rotate(720deg);
+        opacity: 0;
+    }
 }
 </style>
 </head>
@@ -80,19 +196,90 @@ p {
 <body>
 
 <h1>🎁 YOUR PRIZE IS HERE! 🎁</h1>
-
 <p>Click this guy's middle finger!</p>
 
 <div class="imageContainer">
-
     <img src="fyou.jpg" alt="Your prize">
 
-    <a href="bank.html"
-       class="fingerLink"
-       aria-label="Click the man's middle finger">
-    </a>
-
+    <button class="fingerLink"
+        onclick="openPrizes()"
+        aria-label="Click the man's middle finger">
+    </button>
 </div>
+
+<!-- Prisalternativ -->
+<div class="modal" id="prizeModal">
+    <div class="prizeBox">
+        <h2>🎉 VÄLJ EN AV FÖLJANDE PRISER! 🎉</h2>
+
+        <button class="prize money" onclick="choosePrize('💰💵 PENGAR 💵💰')">
+            💸💰 1. PENGAR 💰💸
+            <br>💵 💶 💷 💴 🤑
+            <br>$ $ $ $ $ $ $
+        </button>
+
+        <button class="prize service" onclick="choosePrize('🤝 EN TJÄNST 🤝')">
+            🤝 2. EN TJÄNST
+            <br>✨ När som helst, vad som helst! ✨
+        </button>
+
+        <button class="prize airfryer" onclick="choosePrize('🍟 EN AIRFRYER 🍟')">
+            🍟 3. EN AIRFRYER 🍟
+            <br>🔥 Krispigt och gott! 🔥
+        </button>
+
+        <button class="close" onclick="closePrizes()">
+            Stäng
+        </button>
+    </div>
+</div>
+
+<!-- Vinstresultat -->
+<div id="result">
+    <h2>🎊 DU HAR VUNNIT! 🎊</h2>
+    <p id="winner"></p>
+    <p>🥳 GRATTIS! 🥳</p>
+    <button class="prize money" onclick="location.reload()">
+        🔄 Tillbaka
+    </button>
+</div>
+
+<script>
+function openPrizes() {
+    document.getElementById("prizeModal").classList.add("show");
+}
+
+function closePrizes() {
+    document.getElementById("prizeModal").classList.remove("show");
+}
+
+function choosePrize(prize) {
+    document.getElementById("prizeModal").classList.remove("show");
+
+    document.getElementById("winner").textContent = prize;
+    document.getElementById("result").classList.add("show");
+
+    launchConfetti();
+}
+
+function launchConfetti() {
+    const emojis = ["🎉", "🎊", "💰", "💸", "🥳", "✨", "🍟"];
+
+    for (let i = 0; i < 80; i++) {
+        const confetti = document.createElement("div");
+        confetti.className = "confetti";
+        confetti.textContent =
+            emojis[Math.floor(Math.random() * emojis.length)];
+
+        confetti.style.left = Math.random() * 100 + "vw";
+        confetti.style.animationDelay = Math.random() * 2 + "s";
+
+        document.body.appendChild(confetti);
+
+        setTimeout(() => confetti.remove(), 5000);
+    }
+}
+</script>
 
 </body>
 </html>
