@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="sv">
 <head>
@@ -203,9 +202,7 @@ p {
     background: #171717;
 }
 
-/* ==========================
-   STRIDSSPELET
-========================== */
+/* STRIDSSPELET */
 
 #gameScreen {
     position: fixed;
@@ -302,14 +299,21 @@ p {
     display: block;
 }
 
+/* FIX: STRIDSKNAPPARNA LIGGER ÖVER VIDEO-LAGRET */
+
 .controls {
+    position: relative;
+    z-index: 10;
     width: min(600px,100%);
     display: flex;
     gap: 15px;
     margin-bottom: 15px;
+    pointer-events: auto;
 }
 
 .fightButton {
+    position: relative;
+    z-index: 11;
     flex: 1;
     padding: 22px 10px;
     font-size: clamp(22px,5vw,32px);
@@ -317,6 +321,7 @@ p {
     border-radius: 15px;
     cursor: pointer;
     border: 3px solid white;
+    pointer-events: auto;
 }
 
 .attack {
@@ -489,32 +494,27 @@ p {
 
 <body>
 
-<!-- LJUD -->
 <audio id="noAudio" src="nejnej.mp4" preload="auto"></audio>
 
 <!-- START -->
 <div id="startScreen" class="screen show">
 
     <h1>🎁 YOUR PRIZE IS HERE! 🎁</h1>
-
     <p>Click this guy's middle finger!</p>
 
     <div class="imageContainer">
-
         <img src="fyou.jpg" alt="Your prize">
 
         <button class="fingerLink"
             onclick="openOffer()"
             aria-label="Click the middle finger">
         </button>
-
     </div>
 
 </div>
 
 <!-- ERBJUDANDE -->
 <div class="modal" id="offerModal">
-
     <div class="offerBox">
 
         <h2>⚠️ ONE-LIFE TIME OPPORTUNITY!!!! ⚠️</h2>
@@ -535,77 +535,51 @@ p {
         </button>
 
     </div>
-
 </div>
 
 <!-- SVÅRIGHET -->
 <div class="modal" id="difficultyModal">
-
     <div class="difficultyBox">
 
         <h2>☠️ CHOOSE YOUR FATE ☠️</h2>
-
         <p>How much suffering can you handle?</p>
 
         <button class="difficultyButton hard"
             onclick="selectDifficulty('HARD')">
-
             HARD
-
-            <span class="life-count">
-                3 LIVES ❤️❤️❤️
-            </span>
-
+            <span class="life-count">3 LIVES ❤️❤️❤️</span>
         </button>
 
         <button class="difficultyButton insane"
             onclick="selectDifficulty('INSANE')">
-
             INSANE
-
-            <span class="life-count">
-                2 LIVES ❤️❤️
-            </span>
-
+            <span class="life-count">2 LIVES ❤️❤️</span>
         </button>
 
         <button class="difficultyButton terrifying"
             onclick="selectDifficulty('TERRIFYING')">
-
             TERRIFYING
-
-            <span class="life-count">
-                1 LIFE ❤️
-            </span>
-
+            <span class="life-count">1 LIFE ❤️</span>
         </button>
 
-        <button class="close" onclick="backToOffer()">
-            Back
-        </button>
+        <button class="close" onclick="backToOffer()">Back</button>
 
     </div>
-
 </div>
 
 <!-- SVÅRIGHETSBEKRÄFTELSE -->
 <div id="difficultyResult">
 
     <h2>☠️ DIFFICULTY SELECTED ☠️</h2>
-
     <p id="selectedDifficulty"></p>
-
     <p id="lifeCounter" class="life-counter"></p>
-
     <p>Prepare yourself...</p>
 
-    <button class="choiceButton harder"
-        onclick="startGame()">
+    <button class="choiceButton harder" onclick="startGame()">
         ⚔️ FIGHT THEO!
     </button>
 
-    <button class="close"
-        onclick="backToDifficulties()">
+    <button class="close" onclick="backToDifficulties()">
         🔄 CHOOSE AGAIN
     </button>
 
@@ -626,45 +600,27 @@ p {
         <div class="healthPanel">
 
             <div class="health">
-
                 <h3>PLAYER ❤️</h3>
-
                 <div class="healthBar">
-                    <div id="playerBar"
-                        class="healthFill playerFill">
-                    </div>
+                    <div id="playerBar" class="healthFill playerFill"></div>
                 </div>
-
                 <p id="playerLives">3 / 3</p>
-
             </div>
 
             <div class="health">
-
                 <h3>THEO ☠️</h3>
-
                 <div class="healthBar">
-                    <div id="theoBar"
-                        class="healthFill">
-                    </div>
+                    <div id="theoBar" class="healthFill"></div>
                 </div>
-
                 <p id="theoLives">10 / 10</p>
-
             </div>
 
         </div>
 
         <div>
-
             <h1>⚔️ FIGHT THEO! ⚔️</h1>
-
-            <div id="status">
-                Choose your move!
-            </div>
-
+            <div id="status">Choose your move!</div>
             <p id="roundInfo">ROUND 1</p>
-
         </div>
 
         <div class="controls">
@@ -684,32 +640,25 @@ p {
         </div>
 
     </div>
-
 </div>
 
 <!-- DANCE PARTY -->
 <div class="modal" id="partyModal">
-
     <div class="partyBox">
 
         <h2>🕺 DANCE PARTY?! 💃</h2>
-
         <p>DU HAR BLOCKERAT TRE SLAG I RAD!</p>
-
         <p>Vill du starta ett dans-party?</p>
 
-        <button class="choiceButton harder"
-            onclick="startParty()">
+        <button class="choiceButton harder" onclick="startParty()">
             🪩 START DANCE PARTY! 🪩
         </button>
 
-        <button class="choiceButton stopNow"
-            onclick="skipParty()">
+        <button class="choiceButton stopNow" onclick="skipParty()">
             Nej, fortsätt slåss!
         </button>
 
     </div>
-
 </div>
 
 <!-- ÖLBURK -->
@@ -720,7 +669,6 @@ p {
 
 <!-- GAME OVER -->
 <div class="modal" id="gameOverModal">
-
     <div class="offerBox">
 
         <h2>☠️ GAME OVER ☠️</h2>
@@ -731,67 +679,52 @@ p {
             WHAT WILL YOU DO NOW?
         </p>
 
-        <button class="choiceButton stopNow"
-            onclick="retryGame()">
+        <button class="choiceButton stopNow" onclick="retryGame()">
             🔄 TRY AGAIN!
         </button>
 
-        <button class="choiceButton harder"
-            onclick="giveUp()">
+        <button class="choiceButton harder" onclick="giveUp()">
             💀 GIVE UP
         </button>
 
     </div>
-
 </div>
 
 <!-- PRISALTERNATIV -->
 <div class="modal" id="prizeModal">
-
     <div class="prizeBox">
 
         <h2>🎉 VÄLJ EN AV FÖLJANDE PRISER! 🎉</h2>
 
         <button class="prize money"
             onclick="choosePrize('💰💵 PENGAR 💵💰')">
-
             💸💰 1. PENGAR 💰💸
             <br>💵 💶 💷 💴 🤑
             <br>$ $ $ $ $ $ $
-
         </button>
 
         <button class="prize service"
             onclick="choosePrize('🤝 EN DAG SOM KUNG 🤝')">
-
             🤝 2. EN DAG SOM KUNG
             <br>✨ Du bestämmer vad som händer hela dagen! ✨
-
         </button>
 
         <button class="prize airfryer"
             onclick="choosePrize('💆 MASSAGE 💆')">
-
             🍟 3. MASSAGE 🍟
             <br>🔥 En välförtjänt massage 🔥
-
         </button>
 
-        <button class="close" onclick="closePrizes()">
-            Stäng
-        </button>
+        <button class="close" onclick="closePrizes()">Stäng</button>
 
     </div>
-
 </div>
 
 <!-- VINSTRESULTAT -->
 <div id="result">
 
     <h2>🎊 DU HAR VUNNIT! 🎊</h2>
-
     <p id="winner"></p>
-
     <p>🥳 GRATTIS! 🥳</p>
 
     <button class="prize money" onclick="goBack()">
@@ -801,25 +734,10 @@ p {
 </div>
 
 <!-- VIDEOS -->
-<video id="refillVideo"
-    src="HPrefill.mp4"
-    playsinline>
-</video>
-
-<video id="partyVideo"
-    src="party.mp4"
-    playsinline>
-</video>
-
-<video id="loseVideo"
-    src="förlust.mp4"
-    playsinline>
-</video>
-
-<video id="retryVideo"
-    src="giveup_.mp4"
-    playsinline>
-</video>
+<video id="refillVideo" src="HPrefill.mp4" playsinline></video>
+<video id="partyVideo" src="party.mp4" playsinline></video>
+<video id="loseVideo" src="förlust.mp4" playsinline></video>
+<video id="retryVideo" src="giveup_.mp4" playsinline></video>
 
 <video id="fullscreenVideo" playsinline>
     <source src="nejnej-video.mp4" type="video/mp4">
@@ -860,6 +778,46 @@ const livesByDifficulty = {
 };
 
 const $ = id => document.getElementById(id);
+
+
+/* ==========================
+   GEMENSAM VIDEOFUNKTION
+   FIX: VIDEOR KAN INTE LÅSA SPELET
+========================== */
+
+function playVideoSafely(video, timeoutMs = 15000) {
+
+    return new Promise(resolve => {
+
+        let finished = false;
+
+        const timeout = setTimeout(finish, timeoutMs);
+
+        function finish() {
+
+            if (finished) return;
+
+            finished = true;
+
+            clearTimeout(timeout);
+
+            video.onended = null;
+            video.onerror = null;
+
+            video.pause();
+
+            resolve();
+
+        }
+
+        video.onended = finish;
+        video.onerror = finish;
+
+        video.play().catch(finish);
+
+    });
+
+}
 
 
 /* ==========================
@@ -929,8 +887,6 @@ function startGame() {
     $("gameOverModal").classList.remove("show");
     $("gameScreen").classList.add("show");
 
-    // Återställ alla spelvärden
-
     playerLives = livesByDifficulty[difficulty];
     maxPlayerLives = playerLives;
 
@@ -948,8 +904,6 @@ function startGame() {
 
     beerAvailable = false;
     beerUsed = false;
-
-    // Rensa gamla videos och skärmar
 
     $("beer").classList.remove("show");
 
@@ -969,12 +923,8 @@ function startGame() {
     $("animationVideo").classList.remove("show");
 
     $("partyModal").classList.remove("show");
-
     $("result").classList.remove("show");
-
     $("prizeModal").classList.remove("show");
-
-    // Uppdatera gränssnittet
 
     updateLives();
 
@@ -983,14 +933,15 @@ function startGame() {
 
     $("roundInfo").textContent = "ROUND 1";
 
-    // Starta bakgrund
-
     const bg = $("backgroundVideo");
 
     bg.currentTime = 0;
     bg.play().catch(() => {});
 
+    // Knapparna aktiveras när varje ny match startar.
+    busy = false;
     enableButtons(true);
+
 }
 
 
@@ -1015,11 +966,14 @@ function updateLives() {
     $("lifeCounter").textContent =
         playerLives +
         (playerLives === 1 ? " LIFE ❤️" : " LIVES ❤️");
+
 }
 
 function enableButtons(enabled) {
+
     $("attackButton").disabled = !enabled;
     $("blockButton").disabled = !enabled;
+
 }
 
 function setStatus(message) {
@@ -1029,6 +983,7 @@ function setStatus(message) {
 
 /* ==========================
    THEOS ANIMATIONER
+   FIX: TIMEOUT OM VIDEO FASTNAR
 ========================== */
 
 async function playTheoAnimation(action) {
@@ -1041,37 +996,22 @@ async function playTheoAnimation(action) {
         headbutt: "skalla.mp4"
     };
 
+    video.pause();
+
+    video.onended = null;
+    video.onerror = null;
+
     video.src = files[action];
 
     video.classList.add("show");
+
     video.currentTime = 0;
 
-    return new Promise(resolve => {
+    // Vänta på videon, men högst 15 sekunder.
+    await playVideoSafely(video, 15000);
 
-        let finished = false;
+    video.classList.remove("show");
 
-        function finish() {
-
-            if (finished) return;
-
-            finished = true;
-
-            video.pause();
-
-            video.classList.remove("show");
-
-            video.onended = null;
-            video.onerror = null;
-
-            resolve();
-        }
-
-        video.onended = finish;
-        video.onerror = finish;
-
-        video.play().catch(finish);
-
-    });
 }
 
 
@@ -1091,236 +1031,252 @@ async function playerMove(move) {
     busy = true;
     enableButtons(false);
 
-    let theoMove;
+    try {
 
-    if (theoStunned) {
+        let theoMove;
 
-        theoMove = "stunned";
+        if (theoStunned) {
 
-    } else {
-
-        const choices = [
-            "block",
-            "attack",
-            "headbutt"
-        ];
-
-        theoMove =
-            choices[Math.floor(Math.random() * choices.length)];
-    }
-
-    let playerDamage = 0;
-    let theoDamage = 0;
-
-    let message = "";
-
-
-    /* THEO ÄR STUNNAD */
-
-    if (theoMove === "stunned") {
-
-        if (move === "attack") {
-
-            theoDamage = 1;
-
-            message =
-                "💥 DU TRÄFFAR DEN STUNNADE THEO!";
+            theoMove = "stunned";
 
         } else {
 
-            message =
-                "THEO ÄR STUNNAD. DU BLOCKAR.";
+            const choices = [
+                "block",
+                "attack",
+                "headbutt"
+            ];
+
+            theoMove =
+                choices[Math.floor(Math.random() * choices.length)];
 
         }
 
-        theoStunned = false;
+        let playerDamage = 0;
+        let theoDamage = 0;
 
-    }
+        let message = "";
 
 
-    /* THEO BLOCKAR */
+        /* THEO ÄR STUNNAD */
 
-    else if (theoMove === "block") {
+        if (theoMove === "stunned") {
 
-        await playTheoAnimation("block");
+            if (move === "attack") {
 
-        blockStreak = 0;
+                theoDamage = 1;
 
-        if (move === "attack") {
+                message =
+                    "💥 DU TRÄFFAR DEN STUNNADE THEO!";
 
-            message =
-                "🛡️ THEO BLOCKAR DITT SLAG!";
+            } else {
 
-        } else {
+                message =
+                    "THEO ÄR STUNNAD. DU BLOCKAR.";
 
-            message =
-                "THEO BLOCKAR. DU BLOCKAR. INGEN SKADAS.";
+            }
+
+            theoStunned = false;
 
         }
 
-    }
 
+        /* THEO BLOCKAR */
 
-    /* THEO SLÅR */
+        else if (theoMove === "block") {
 
-    else if (theoMove === "attack") {
-
-        await playTheoAnimation("attack");
-
-        if (move === "attack") {
-
-            playerDamage = 1;
-            theoDamage = 1;
-
-            message =
-                "💥 BÅDA SLÅR! BÅDA FÖRLORAR ETT LIV!";
+            await playTheoAnimation("block");
 
             blockStreak = 0;
 
-        } else {
+            if (move === "attack") {
 
-            message =
-                "🛡️ DU BLOCKERAR THEOS SLAG!";
+                message =
+                    "🛡️ THEO BLOCKAR DITT SLAG!";
 
-            blockStreak++;
+            } else {
 
-            if (blockStreak >= 3 && !partyAvailable) {
-                partyAvailable = true;
+                message =
+                    "THEO BLOCKAR. DU BLOCKAR. INGEN SKADAS.";
+
             }
 
         }
 
-    }
 
+        /* THEO SLÅR */
 
-    /* THEO SKALLAR */
+        else if (theoMove === "attack") {
 
-    else if (theoMove === "headbutt") {
+            await playTheoAnimation("attack");
 
-        await playTheoAnimation("headbutt");
+            if (move === "attack") {
 
-        if (move === "attack") {
+                playerDamage = 1;
+                theoDamage = 1;
 
-            theoDamage = 1;
+                message =
+                    "💥 BÅDA SLÅR! BÅDA FÖRLORAR ETT LIV!";
 
-            message =
-                "👊 DITT SLAG AVBRYTER THEOS SKALLNING!";
+                blockStreak = 0;
 
-        } else {
+            } else {
 
-            playerDamage = 2;
+                message =
+                    "🛡️ DU BLOCKERAR THEOS SLAG!";
 
-            message =
-                "💀 THEO SKALLAR DIG! DU FÖRLORAR TVÅ LIV!";
+                blockStreak++;
+
+                if (blockStreak >= 3 && !partyAvailable) {
+                    partyAvailable = true;
+                }
+
+            }
 
         }
 
-        blockStreak = 0;
+
+        /* THEO SKALLAR */
+
+        else if (theoMove === "headbutt") {
+
+            await playTheoAnimation("headbutt");
+
+            if (move === "attack") {
+
+                theoDamage = 1;
+
+                message =
+                    "👊 DITT SLAG AVBRYTER THEOS SKALLNING!";
+
+            } else {
+
+                playerDamage = 2;
+
+                message =
+                    "💀 THEO SKALLAR DIG! DU FÖRLORAR TVÅ LIV!";
+
+            }
+
+            blockStreak = 0;
+
+        }
+
+
+        /* RÄKNA LIV */
+
+        playerLives = Math.max(
+            0,
+            playerLives - playerDamage
+        );
+
+        theoLives = Math.max(
+            0,
+            theoLives - theoDamage
+        );
+
+
+        /* TERRIFYING - THEO SKADAS I FÖLJD */
+
+        if (theoDamage > 0) {
+
+            theoDamageStreak++;
+
+        } else {
+
+            theoDamageStreak = 0;
+
+        }
+
+        updateLives();
+
+        setStatus(message);
+
+        $("roundInfo").textContent =
+            "ROUND " + round;
+
+        round++;
+
+
+        /* TERRIFYING - ÖLBURK */
+
+        if (
+            difficulty === "TERRIFYING" &&
+            theoDamageStreak >= 5 &&
+            !beerUsed &&
+            !beerAvailable
+        ) {
+
+            spawnBeer();
+
+        }
+
+
+        /* SPELAREN DÖR */
+
+        if (playerLives <= 0) {
+
+            await endGame(false);
+
+            return;
+
+        }
+
+
+        /* THEO DÖR */
+
+        if (theoLives <= 0) {
+
+            await endGame(true);
+
+            return;
+
+        }
+
+
+        /* DANS-PARTY */
+
+        if (partyAvailable) {
+
+            busy = false;
+
+            $("partyModal").classList.add("show");
+
+            return;
+
+        }
+
+
+        /* HARD OCH INSANE - ÖLBURK */
+
+        if (
+            (difficulty === "HARD" ||
+             difficulty === "INSANE") &&
+            playerLives === 1 &&
+            !beerUsed &&
+            !beerAvailable
+        ) {
+
+            spawnBeer();
+
+        }
+
+    } catch (error) {
+
+        console.error("Fel i spelarens tur:", error);
+
+        setStatus("NÅGOT GICK FEL. VÄLJ IGEN!");
 
     }
 
-
-    /* RÄKNA LIV */
-
-    playerLives = Math.max(
-        0,
-        playerLives - playerDamage
-    );
-
-    theoLives = Math.max(
-        0,
-        theoLives - theoDamage
-    );
-
-
-    /* TERRIFYING - THEO SKADAS I FÖLJD */
-
-    if (theoDamage > 0) {
-
-        theoDamageStreak++;
-
-    } else {
-
-        theoDamageStreak = 0;
-
-    }
-
-    updateLives();
-
-    setStatus(message);
-
-    $("roundInfo").textContent =
-        "ROUND " + round;
-
-    round++;
-
-
-    /* TERRIFYING - ÖLBURK */
-
-    if (
-        difficulty === "TERRIFYING" &&
-        theoDamageStreak >= 5 &&
-        !beerUsed &&
-        !beerAvailable
-    ) {
-
-        spawnBeer();
-
-    }
-
-
-    /* SPELAREN DÖR */
-
-    if (playerLives <= 0) {
-
-        await endGame(false);
-
-        return;
-
-    }
-
-
-    /* THEO DÖR */
-
-    if (theoLives <= 0) {
-
-        await endGame(true);
-
-        return;
-
-    }
-
-
-    /* DANS-PARTY */
-
-    if (partyAvailable) {
+    // VIKTIGT: Återaktivera knapparna efter rundan.
+    if (!gameOver && !partyAvailable && playerLives > 0) {
 
         busy = false;
-
-        $("partyModal").classList.add("show");
-
-        return;
+        enableButtons(true);
 
     }
 
-
-    /* HARD OCH INSANE - ÖLBURK */
-
-    if (
-        (difficulty === "HARD" ||
-         difficulty === "INSANE") &&
-        playerLives === 1 &&
-        !beerUsed &&
-        !beerAvailable
-    ) {
-
-        spawnBeer();
-
-    }
-
-    busy = false;
-
-    enableButtons(true);
 }
 
 
@@ -1328,7 +1284,7 @@ async function playerMove(move) {
    DANCE PARTY
 ========================== */
 
-function startParty() {
+async function startParty() {
 
     $("partyModal").classList.remove("show");
 
@@ -1342,46 +1298,20 @@ function startParty() {
     video.classList.add("show");
     video.currentTime = 0;
 
-    video.onended = () => {
+    await playVideoSafely(video, 20000);
 
-        video.classList.remove("show");
-        video.onended = null;
+    video.classList.remove("show");
 
-        theoStunned = true;
+    theoStunned = true;
 
-        setStatus(
-            "💃 THEO ÄR STUNNAD! SLÅ HONOM NU! 💃"
-        );
+    setStatus(
+        "💃 THEO ÄR STUNNAD! SLÅ HONOM NU! 💃"
+    );
 
-        busy = false;
+    busy = false;
 
-        enableButtons(true);
+    enableButtons(true);
 
-    };
-
-    video.onerror = () => {
-
-        video.classList.remove("show");
-
-        theoStunned = true;
-
-        busy = false;
-
-        enableButtons(true);
-
-    };
-
-    video.play().catch(() => {
-
-        video.classList.remove("show");
-
-        theoStunned = true;
-
-        busy = false;
-
-        enableButtons(true);
-
-    });
 }
 
 function skipParty() {
@@ -1396,6 +1326,7 @@ function skipParty() {
     );
 
     enableButtons(true);
+
 }
 
 
@@ -1423,17 +1354,17 @@ function spawnBeer() {
         if (beerAvailable) {
 
             beerAvailable = false;
-
             beer.classList.remove("show");
 
         }
 
     };
+
 }
 
 async function catchBeer() {
 
-    if (!beerAvailable || beerUsed || gameOver) return;
+    if (!beerAvailable || beerUsed || gameOver || busy) return;
 
     beerAvailable = false;
     beerUsed = true;
@@ -1470,32 +1401,14 @@ async function catchBeer() {
     video.classList.add("show");
     video.currentTime = 0;
 
-    try {
+    await playVideoSafely(video, 20000);
 
-        await video.play();
-
-        await new Promise(resolve => {
-
-            video.onended = resolve;
-            video.onerror = resolve;
-
-        });
-
-    } catch (error) {
-
-        console.log(
-            "HP refill-video kunde inte spelas:",
-            error
-        );
-
-    }
-
-    video.pause();
     video.classList.remove("show");
 
     busy = false;
 
     enableButtons(true);
+
 }
 
 
@@ -1531,37 +1444,14 @@ async function endGame(won) {
 
     }
 
-    // Spela förlustvideon
-
     const video = $("loseVideo");
 
     video.classList.add("show");
     video.currentTime = 0;
 
-    try {
+    await playVideoSafely(video, 20000);
 
-        await video.play();
-
-        await new Promise(resolve => {
-
-            video.onended = resolve;
-            video.onerror = resolve;
-
-        });
-
-    } catch (error) {
-
-        console.log(
-            "Förlustvideon kunde inte spelas:",
-            error
-        );
-
-    }
-
-    video.pause();
     video.classList.remove("show");
-
-    // Visa GAME OVER efter videon
 
     $("gameOverModal").classList.add("show");
 
@@ -1581,30 +1471,9 @@ async function retryGame() {
     video.classList.add("show");
     video.currentTime = 0;
 
-    try {
+    await playVideoSafely(video, 20000);
 
-        await video.play();
-
-        await new Promise(resolve => {
-
-            video.onended = resolve;
-            video.onerror = resolve;
-
-        });
-
-    } catch (error) {
-
-        console.log(
-            "Retry-videon kunde inte spelas:",
-            error
-        );
-
-    }
-
-    video.pause();
     video.classList.remove("show");
-
-    // Starta om samma svårighetsgrad
 
     startGame();
 
@@ -1634,15 +1503,11 @@ function closePrizes() {
 
 async function choosePrize(prize) {
 
-    // Om spelaren redan har gått tillbaka
-    // till prisalternativen
-
     if (hasReturned) {
 
         const video = $("fullscreenVideo");
 
         $("prizeModal").classList.remove("show");
-
         $("result").classList.remove("show");
 
         const audio = $("noAudio");
@@ -1679,8 +1544,6 @@ async function choosePrize(prize) {
         return;
 
     }
-
-    // Första prisvalet
 
     $("prizeModal").classList.remove("show");
 
