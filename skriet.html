@@ -7,7 +7,9 @@
 <title>Femte frågan</title>
 
 <style>
-* { box-sizing: border-box; }
+* {
+    box-sizing: border-box;
+}
 
 body {
     font-family: Arial, sans-serif;
@@ -17,6 +19,7 @@ body {
     min-height: 100vh;
     background: #FFA659;
     color: #222;
+    overflow: hidden;
 }
 
 img {
@@ -44,40 +47,118 @@ button {
     font-size: 20px;
     margin-top: 20px;
 }
+
+/* Johan-video */
+#johan {
+    display: none;
+    position: fixed;
+    width: 140px;
+    max-width: 30vw;
+    height: auto;
+    cursor: pointer;
+    z-index: 100;
+    border-radius: 10px;
+    box-shadow: 0 0 15px black;
+}
 </style>
 </head>
 
 <body>
 
-<h1>🎨 NÄSTA FRÅGA 🎨</h1>
+<div id="questionContainer">
 
-<img src="skriet.jpg" alt="Skriet">
+    <h1>🎨 NÄSTA FRÅGA 🎨</h1>
 
-<h2>Vilken känd målning ser denna tjej ut som?</h2>
+    <img src="skriet.jpg" alt="Skriet">
 
-<input id="answer" type="text" placeholder="Ditt svar..."
-       onkeydown="if(event.key === 'Enter') checkAnswer()">
+    <h2>Vilken känd målning ser denna tjej ut som?</h2>
 
-<br>
-<button onclick="checkAnswer()">Submit</button>
+    <input id="answer" type="text" placeholder="Ditt svar..."
+           onkeydown="if(event.key === 'Enter') checkAnswer()">
 
-<p id="result"></p>
+    <br>
+    <button onclick="checkAnswer()">Submit</button>
+
+    <p id="result"></p>
+
+</div>
+
+<!-- Johan-video -->
+<video
+    id="johan"
+    src="Johaan.mp4"
+    muted
+    playsinline
+    loop
+    onclick="goToNextQuestion()">
+</video>
 
 <script>
+
+let johanInterval;
+
 function checkAnswer() {
+
     const answer = document.getElementById("answer").value.trim().toLowerCase();
     const result = document.getElementById("result");
 
     if (answer === "skriet") {
+
         result.innerText = "Correct! 🎉";
 
         setTimeout(() => {
-            window.location.href = "tobbe.html";
+
+            // Dölj frågan
+            document.getElementById("questionContainer").style.display = "none";
+
+            // Visa Johan
+            const johan = document.getElementById("johan");
+            johan.style.display = "block";
+
+            // Starta videon
+            johan.play().catch(error => {
+                console.log("Videon kunde inte starta:", error);
+            });
+
+            // Placera Johan direkt
+            moveJohan();
+
+            // Flytta Johan var 0,5 sekund
+            johanInterval = setInterval(moveJohan, 500);
+
         }, 1000);
+
     } else {
+
         result.innerText = "Fel svar! Tänk på den berömda målningen! 🤔";
+
     }
 }
+
+// Slumpmässig position på skärmen
+function moveJohan() {
+
+    const johan = document.getElementById("johan");
+
+    const maxX = window.innerWidth - johan.offsetWidth;
+    const maxY = window.innerHeight - johan.offsetHeight;
+
+    const x = Math.random() * Math.max(0, maxX);
+    const y = Math.random() * Math.max(0, maxY);
+
+    johan.style.left = x + "px";
+    johan.style.top = y + "px";
+}
+
+// Klick på Johan tar personen vidare
+function goToNextQuestion() {
+
+    clearInterval(johanInterval);
+
+    window.location.href = "tobbe.html";
+
+}
+
 </script>
 
 </body>
