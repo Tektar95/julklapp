@@ -55,6 +55,31 @@ button:hover {
     margin-top: 20px;
 }
 
+/* HINT BUTTON */
+.hint-button {
+    display: block;
+    margin: 20px auto 10px;
+    background: #fff3d6;
+    color: #333;
+    border: 2px solid #e6b95c;
+}
+
+.hint-button:hover {
+    background: #ffe6ad;
+}
+
+#hint {
+    display: none;
+    max-width: 450px;
+    margin: 15px auto;
+    padding: 15px;
+    background: #fff3d6;
+    border: 1px solid #e6b95c;
+    border-radius: 8px;
+    font-size: 17px;
+    line-height: 1.5;
+}
+
 </style>
 </head>
 
@@ -73,8 +98,7 @@ button:hover {
     </p>
 
     <p>
-        According to The Hitchhiker's Guide to the Galaxy,
-        What is the meaning of life?
+        Galaxy to Guide the Hitchhiker, What meaning of life is?
     </p>
 
     <input
@@ -122,7 +146,7 @@ function checkAnswer() {
                 <h1>🍰 SECOND QUESTION 🍰</h1>
 
                 <h2>
-                    Enligt Theo, vilket bakverk hade denna färg
+                    Enligt Theo, vilket bakverk hade denna färg (samma som bakgrunden)
                     när ni spelade Cues and Hues på Elins 30-årsfirande?
                 </h2>
 
@@ -136,6 +160,18 @@ function checkAnswer() {
                 <button onclick="checkAnswer()">
                     Submit
                 </button>
+
+                <!-- HINT BUTTON -->
+                <button
+                    class="hint-button"
+                    onclick="showHint()"
+                >
+                    💡 Önskar du en ledtråd?
+                </button>
+
+                <div id="hint">
+                    Vilken deg behöver man peppa för att den ska bli riktigt snäll till jul?
+                </div>
 
                 <p id="result"></p>
 
@@ -161,9 +197,9 @@ function checkAnswer() {
             result.innerText = "Correct! 🎉";
 
             // Go to next question
-               setTimeout(() => {
-               window.location.href = "roast.html";
-               }, 1000);
+            setTimeout(() => {
+                window.location.href = "roast.html";
+            }, 1000);
 
         } else {
 
@@ -172,6 +208,22 @@ function checkAnswer() {
 
         }
 
+    }
+
+}
+
+// SHOW / HIDE HINT
+function showHint() {
+
+    const hint = document.getElementById("hint");
+    const button = document.querySelector(".hint-button");
+
+    if (hint.style.display === "block") {
+        hint.style.display = "none";
+        button.innerText = "💡 Önskar du en ledtråd?";
+    } else {
+        hint.style.display = "block";
+        button.innerText = "Dölj ledtråden";
     }
 
 }
