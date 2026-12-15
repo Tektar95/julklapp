@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sista frågan</title>
+<title>Last question</title>
 
 <style>
 * { box-sizing: border-box; }
@@ -49,13 +49,13 @@ button {
 
 <body>
 
-<h1>🔥 SISTA FRÅGAN 🔥</h1>
+<h1>🔥 LAST QUESTION 🔥</h1>
 
 <img src="tobbe.jpg" alt="Tobbe">
 
-<h2>Vad heter denna snygging?</h2>
+<h2>Who is this handsome guy?</h2>
 
-<input id="answer" type="text" placeholder="Ditt svar..."
+<input id="answer" type="text" placeholder="Your answer..."
        onkeydown="if(event.key === 'Enter') checkAnswer()">
 
 <br>
@@ -69,13 +69,13 @@ function checkAnswer() {
     const result = document.getElementById("result");
 
     if (answer === "tobbe") {
-        result.innerText = "ALLA RÄTT! 🎉🎉🎉";
+        result.innerText = "DAMN RIGHT! 🎉🎉🎉";
 
         setTimeout(() => {
             window.location.href = "vinst.html";
         }, 1500);
     } else {
-        result.innerText = "Fel svar! Ge inte upp nu! 😎";
+        result.innerText = "Wrong answer! You should know this!!!!! He is the one and only...";
     }
 }
 </script>
