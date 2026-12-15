@@ -423,21 +423,6 @@ p { font-size: 20px; }
 #gameOverModal { z-index: 4000; }
 #rescueModal { z-index: 4100; }
 #noRescueModal { z-index: 4200; }
-#johanModal { z-index: 4300; }
-
-#youtubePlayer {
-    width: 100%;
-    aspect-ratio: 9 / 16;
-    max-height: 65vh;
-    margin: 15px auto 0;
-}
-
-#youtubePlayer iframe {
-    width: 100%;
-    height: 100%;
-    border: 0;
-    border-radius: 12px;
-}
 
 @media(max-width:500px) {
     #gameOverlay { padding: 10px; }
@@ -647,15 +632,6 @@ p { font-size: 20px; }
     </div>
 </div>
 
-<!-- JOHAN LUGNAR SIG OCH YOUTUBE-KLIPPET -->
-<div class="modal" id="johanModal">
-    <div class="offerBox">
-        <h2>Johan lugnar sig...</h2>
-        <p>Ta det lugnt. Allt ordnar sig!</p>
-        <div id="youtubePlayer"></div>
-    </div>
-</div>
-
 <!-- PRISALTERNATIV -->
 <div class="modal" id="prizeModal">
     <div class="prizeBox">
@@ -698,27 +674,15 @@ p { font-size: 20px; }
 <!-- VIDEOS -->
 <video id="refillVideo" src="HPrefill.mp4" playsinline></video>
 <video id="partyVideo" src="party.mp4" playsinline></video>
-
-<!-- Spelaren vinner: förlust.mp4 -->
 <video id="winVideo" src="förlust.mp4" playsinline></video>
-
-<!-- Spelaren förlorar: vinst.mp4 -->
 <video id="loseVideo" src="vinst.mp4" playsinline></video>
-
-<!-- Spelaren dör -->
 <video id="deathVideo" src="död.mp4" playsinline></video>
-
-<!-- Superhjälten -->
 <video id="heroVideo" src="hjälte.mp4" playsinline></video>
-
 <video id="retryVideo" src="giveup_.mp4" playsinline></video>
 
 <video id="fullscreenVideo" playsinline>
     <source src="nejnej-video.mp4" type="video/mp4">
 </video>
-
-<!-- YOUTUBE API -->
-<script src="https://www.youtube.com/iframe_api"></script>
 
 <script>
 
@@ -748,9 +712,6 @@ let beerUsed = false;
 
 let hasReturned = false;
 
-let youtubePlayer = null;
-let youtubeReady = false;
-
 const livesByDifficulty = {
     HARD: 3,
     INSANE: 2,
@@ -758,15 +719,6 @@ const livesByDifficulty = {
 };
 
 const $ = id => document.getElementById(id);
-
-
-/* ==========================
-   YOUTUBE API
-========================== */
-
-function onYouTubeIframeAPIReady() {
-    youtubeReady = true;
-}
 
 
 /* ==========================
@@ -873,7 +825,6 @@ function startGame() {
     $("gameOverModal").classList.remove("show");
     $("rescueModal").classList.remove("show");
     $("noRescueModal").classList.remove("show");
-    $("johanModal").classList.remove("show");
 
     $("gameScreen").classList.add("show");
 
@@ -1240,82 +1191,6 @@ async function catchBeer() {
 
 
 /* ==========================
-   JOHAN OCH YOUTUBE-KLIPPET
-========================== */
-
-function playJohanVideo() {
-    return new Promise(resolve => {
-        $("johanModal").classList.add("show");
-
-        let finished = false;
-        let fallback;
-
-        function finish() {
-            if (finished) return;
-            finished = true;
-
-            clearTimeout(fallback);
-
-            if (youtubePlayer) {
-                try {
-                    youtubePlayer.stopVideo();
-                    youtubePlayer.destroy();
-                } catch (e) {}
-
-                youtubePlayer = null;
-            }
-
-            $("youtubePlayer").innerHTML = "";
-            $("johanModal").classList.remove("show");
-
-            resolve();
-        }
-
-        fallback = setTimeout(finish, 120000);
-
-        // Vänta inte på ett YouTube-API som inte laddats.
-        // Om API saknas avslutas videosteget och spelet återupptas.
-        if (!youtubeReady || !window.YT || !YT.Player) {
-            finish();
-            return;
-        }
-
-        $("youtubePlayer").innerHTML =
-            '<div id="johanYoutubeFrame"></div>';
-
-        youtubePlayer = new YT.Player("johanYoutubeFrame", {
-            videoId: "xZuqq9LuPuE",
-
-            playerVars: {
-                autoplay: 1,
-                start: 4,
-                controls: 1,
-                rel: 0,
-                playsinline: 1
-            },
-
-            events: {
-                onReady: function(event) {
-                    event.target.seekTo(4, true);
-                    event.target.playVideo();
-                },
-
-                onStateChange: function(event) {
-                    if (event.data === YT.PlayerState.ENDED) {
-                        finish();
-                    }
-                },
-
-                onError: function() {
-                    finish();
-                }
-            }
-        });
-    });
-}
-
-
-/* ==========================
    RÄDDNING
 ========================== */
 
@@ -1328,14 +1203,10 @@ async function acceptRescue() {
 
     setStatus("🦸 SUPERHJÄLTEN KOMMER!");
 
-    // 1. Superhjältefilmen spelas först.
+    // Superhjältefilmen spelas.
     await playOverlayVideo("heroVideo", 30000);
 
-    // 2. Johan lugnar sig och YouTube-klippet spelas.
-    setStatus("Johan lugnar sig... 🧘");
-    await playJohanVideo();
-
-    // 3. Återställ spelarens HP.
+    // Återställ spelarens HP.
     // Theos HP, rundan och övriga matchvariabler behålls.
     playerLives = maxPlayerLives;
     updateLives();
@@ -1386,8 +1257,6 @@ async function endGame(won) {
     $("partyModal").classList.remove("show");
     $("beer").classList.remove("show");
 
-    // SPELAREN VINNER - THEO FÖRLORAR.
-    // Spela förlust.mp4.
     if (won) {
         await playOverlayVideo("winVideo", 20000);
 
@@ -1395,13 +1264,9 @@ async function endGame(won) {
         return;
     }
 
-    // THEO VINNER - SPELAREN FÖRLORAR.
-    // Spela först död.mp4, sedan vinst.mp4.
     await playOverlayVideo("deathVideo", 20000);
     await playOverlayVideo("loseVideo", 20000);
 
-    // Hjältefrågan visas endast på INSANE/TERRIFYING
-    // om spelaren har fångat ölen.
     const canBeRescued =
         (difficulty === "INSANE" ||
          difficulty === "TERRIFYING") &&
