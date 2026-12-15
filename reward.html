@@ -395,7 +395,8 @@ p { font-size: 20px; }
 #loseVideo,
 #winVideo,
 #deathVideo,
-#retryVideo {
+#retryVideo,
+#heroVideo {
     display: none;
     position: fixed;
     inset: 0;
@@ -412,7 +413,8 @@ p { font-size: 20px; }
 #loseVideo.show,
 #winVideo.show,
 #deathVideo.show,
-#retryVideo.show {
+#retryVideo.show,
+#heroVideo.show {
     display: block;
 }
 
@@ -706,6 +708,9 @@ p { font-size: 20px; }
 <!-- Spelaren dör -->
 <video id="deathVideo" src="död.mp4" playsinline></video>
 
+<!-- Superhjälten -->
+<video id="heroVideo" src="hjälte.mp4" playsinline></video>
+
 <video id="retryVideo" src="giveup_.mp4" playsinline></video>
 
 <video id="fullscreenVideo" playsinline>
@@ -897,6 +902,7 @@ function startGame() {
         "loseVideo",
         "winVideo",
         "deathVideo",
+        "heroVideo",
         "retryVideo",
         "refillVideo"
     ].forEach(id => {
@@ -1013,8 +1019,6 @@ async function playerMove(move) {
         let theoDamage = 0;
         let message = "";
 
-        /* THEO ÄR STUNNAD */
-
         if (theoMove === "stunned") {
             if (move === "attack") {
                 theoDamage = 1;
@@ -1025,8 +1029,6 @@ async function playerMove(move) {
 
             theoStunned = false;
         }
-
-        /* THEO BLOCKAR */
 
         else if (theoMove === "block") {
             await playTheoAnimation("block");
@@ -1039,8 +1041,6 @@ async function playerMove(move) {
                 message = "THEO BLOCKAR. DU BLOCKAR. INGEN SKADAS.";
             }
         }
-
-        /* THEO SLÅR */
 
         else if (theoMove === "attack") {
             await playTheoAnimation("attack");
@@ -1063,8 +1063,6 @@ async function playerMove(move) {
             }
         }
 
-        /* THEO SKALLAR */
-
         else if (theoMove === "headbutt") {
             await playTheoAnimation("headbutt");
 
@@ -1078,8 +1076,6 @@ async function playerMove(move) {
 
             blockStreak = 0;
         }
-
-        /* RÄKNA LIV */
 
         playerLives = Math.max(0, playerLives - playerDamage);
         theoLives = Math.max(0, theoLives - theoDamage);
@@ -1096,8 +1092,6 @@ async function playerMove(move) {
         $("roundInfo").textContent = "ROUND " + round;
         round++;
 
-        /* TERRIFYING - ÖLBURK */
-
         if (
             difficulty === "TERRIFYING" &&
             theoDamageStreak >= 5 &&
@@ -1107,29 +1101,21 @@ async function playerMove(move) {
             spawnBeer();
         }
 
-        /* SPELAREN DÖR */
-
         if (playerLives <= 0) {
             await endGame(false);
             return;
         }
-
-        /* THEO DÖR */
 
         if (theoLives <= 0) {
             await endGame(true);
             return;
         }
 
-        /* DANS-PARTY */
-
         if (partyAvailable) {
             busy = false;
             $("partyModal").classList.add("show");
             return;
         }
-
-        /* HARD OCH INSANE - ÖLBURK */
 
         if (
             (difficulty === "HARD" || difficulty === "INSANE") &&
@@ -1285,9 +1271,10 @@ function playJohanVideo() {
             resolve();
         }
 
-        // Reservutgång om YouTube inte laddar eller klippet fastnar.
         fallback = setTimeout(finish, 120000);
 
+        // Vänta inte på ett YouTube-API som inte laddats.
+        // Om API saknas avslutas videosteget och spelet återupptas.
         if (!youtubeReady || !window.YT || !YT.Player) {
             finish();
             return;
@@ -1339,15 +1326,18 @@ async function acceptRescue() {
     gameOver = true;
     enableButtons(false);
 
-    setStatus("Johan lugnar sig... 🧘");
+    setStatus("🦸 SUPERHJÄLTEN KOMMER!");
 
-    // Spela YouTube-klippet från sekund 4.
+    // 1. Superhjältefilmen spelas först.
+    await playOverlayVideo("heroVideo", 30000);
+
+    // 2. Johan lugnar sig och YouTube-klippet spelas.
+    setStatus("Johan lugnar sig... 🧘");
     await playJohanVideo();
 
-    // Återställ spelarens HP.
-    // Behåll Theos HP, rundan och övriga matchvariabler.
+    // 3. Återställ spelarens HP.
+    // Theos HP, rundan och övriga matchvariabler behålls.
     playerLives = maxPlayerLives;
-
     updateLives();
 
     gameOver = false;
@@ -1397,6 +1387,7 @@ async function endGame(won) {
     $("beer").classList.remove("show");
 
     // SPELAREN VINNER - THEO FÖRLORAR.
+    // Spela förlust.mp4.
     if (won) {
         await playOverlayVideo("winVideo", 20000);
 
@@ -1405,11 +1396,12 @@ async function endGame(won) {
     }
 
     // THEO VINNER - SPELAREN FÖRLORAR.
+    // Spela först död.mp4, sedan vinst.mp4.
     await playOverlayVideo("deathVideo", 20000);
     await playOverlayVideo("loseVideo", 20000);
 
-    // HJÄLTEFÖRFRÅGAN:
-    // Endast INSANE/TERRIFYING + fångad öl.
+    // Hjältefrågan visas endast på INSANE/TERRIFYING
+    // om spelaren har fångat ölen.
     const canBeRescued =
         (difficulty === "INSANE" ||
          difficulty === "TERRIFYING") &&
@@ -1422,6 +1414,7 @@ async function endGame(won) {
 
     $("gameOverModal").classList.add("show");
 }
+
 
 /* ==========================
    TRY AGAIN
