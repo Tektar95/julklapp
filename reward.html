@@ -146,6 +146,16 @@ p {
     transform: scale(1.05);
 }
 
+.life-count {
+    display: block;
+    margin-top: 9px;
+    font-size: 15px;
+    letter-spacing: 1px;
+    color: white;
+    text-shadow: none;
+    font-weight: bold;
+}
+
 /* HARD - mörkröd */
 .hard {
     color: #8b0000;
@@ -350,6 +360,20 @@ p {
     font-weight: bold;
 }
 
+.life-counter {
+    display: inline-block;
+    margin: 5px 0 20px;
+    padding: 12px 22px;
+    border: 2px solid gold;
+    border-radius: 12px;
+    color: gold;
+    background: #171717;
+    font-size: clamp(22px, 4vw, 30px) !important;
+    font-weight: bold;
+    text-shadow: 0 0 12px orange;
+    box-shadow: 0 0 18px gold;
+}
+
 /* Vinstresultat */
 #result {
     display: none;
@@ -472,11 +496,13 @@ p {
         <button class="difficultyButton hard"
             onclick="selectDifficulty('HARD')">
             HARD
+            <span class="life-count">3 LIVES ❤️❤️❤️</span>
         </button>
 
         <button class="difficultyButton insane"
             onclick="selectDifficulty('INSANE')">
             INSANE
+            <span class="life-count">2 LIVES ❤️❤️</span>
         </button>
 
         <button class="difficultyButton terrifying"
@@ -487,6 +513,7 @@ p {
             <span class="blood"></span>
 
             TERRIFYING
+            <span class="life-count">1 LIFE ❤️</span>
         </button>
 
         <button class="close" onclick="backToOffer()">
@@ -502,6 +529,8 @@ p {
     <h2>☠️ DIFFICULTY SELECTED ☠️</h2>
 
     <p id="selectedDifficulty"></p>
+
+    <p id="lifeCounter" class="life-counter"></p>
 
     <p>Prepare yourself...</p>
 
@@ -591,8 +620,18 @@ function selectDifficulty(difficulty) {
 
     const difficultyResult = document.getElementById("difficultyResult");
     const selectedDifficulty = document.getElementById("selectedDifficulty");
+    const lifeCounter = document.getElementById("lifeCounter");
 
     selectedDifficulty.textContent = difficulty;
+
+    const livesByDifficulty = {
+        HARD: 3,
+        INSANE: 2,
+        TERRIFYING: 1
+    };
+
+    const lives = livesByDifficulty[difficulty];
+    lifeCounter.textContent = `${lives} ${lives === 1 ? "LIFE" : "LIVES"} ${"❤️".repeat(lives)}`;
 
     if (difficulty === "HARD") {
         selectedDifficulty.style.color = "#8b0000";
