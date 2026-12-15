@@ -1396,8 +1396,7 @@ async function endGame(won) {
     $("partyModal").classList.remove("show");
     $("beer").classList.remove("show");
 
-    // SPELAREN VANN - THEO FÖRLORADE.
-    // Då spelas förlust.mp4 innan priserna visas.
+    // SPELAREN VINNER - THEO FÖRLORAR.
     if (won) {
         await playOverlayVideo("winVideo", 20000);
 
@@ -1405,26 +1404,24 @@ async function endGame(won) {
         return;
     }
 
-    // SPELAREN FÖRLORADE - SPELAREN DÖR.
+    // THEO VINNER - SPELAREN FÖRLORAR.
     await playOverlayVideo("deathVideo", 20000);
-
-    // Därefter spelas vinst.mp4.
     await playOverlayVideo("loseVideo", 20000);
 
-    // Räddning erbjuds endast om spelaren fångat ölen
-    // på INSANE eller TERRIFYING.
-    if (
+    // HJÄLTEFÖRFRÅGAN:
+    // Endast INSANE/TERRIFYING + fångad öl.
+    const canBeRescued =
         (difficulty === "INSANE" ||
          difficulty === "TERRIFYING") &&
-        beerUsed
-    ) {
+        beerUsed === true;
+
+    if (canBeRescued) {
         $("rescueModal").classList.add("show");
         return;
     }
 
     $("gameOverModal").classList.add("show");
 }
-
 
 /* ==========================
    TRY AGAIN
