@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fjärde frågan</title>
+<title>Fourth question</title>
 
 <style>
 * { box-sizing: border-box; }
@@ -49,13 +49,13 @@ button {
 
 <body>
 
-<h1>👮 NÄSTA FRÅGA 👮</h1>
+<h1>👮 Next Question 👮</h1>
 
 <img src="polisen.png" alt="Polisen">
 
-<h2>Vad heter polisen?</h2>
+<h2>What is the police called??</h2>
 
-<input id="answer" type="text" placeholder="Ditt svar..."
+<input id="answer" type="text" placeholder="Your answer..."
        onkeydown="if(event.key === 'Enter') checkAnswer()">
 
 <br>
@@ -75,7 +75,7 @@ function checkAnswer() {
             window.location.href = "skriet.html";
         }, 1000);
     } else {
-        result.innerText = "Fel svar! Försök igen. 🤔";
+        result.innerText = "WROOONG! Try again. 🤔";
     }
 }
 </script>
