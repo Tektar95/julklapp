@@ -195,6 +195,9 @@ p {
 
 <body>
 
+<!-- LJUDFIL -->
+<audio id="noAudio" src="nejnej.mp4" preload="auto"></audio>
+
 <h1>🎁 YOUR PRIZE IS HERE! 🎁</h1>
 <p>Click this guy's middle finger!</p>
 
@@ -239,12 +242,17 @@ p {
     <h2>🎊 DU HAR VUNNIT! 🎊</h2>
     <p id="winner"></p>
     <p>🥳 GRATTIS! 🥳</p>
-    <button class="prize money" onclick="location.reload()">
+
+    <button class="prize money" onclick="goBack()">
         🔄 Tillbaka
     </button>
 </div>
 
 <script>
+
+// Håller reda på om ett pris redan har valts
+let hasChosenBefore = false;
+
 function openPrizes() {
     document.getElementById("prizeModal").classList.add("show");
 }
@@ -254,6 +262,22 @@ function closePrizes() {
 }
 
 function choosePrize(prize) {
+
+    // Spela ljud om personen redan har valt ett pris tidigare
+    if (hasChosenBefore) {
+
+        const audio = document.getElementById("noAudio");
+
+        audio.currentTime = 0;
+        audio.play().catch(error => {
+            console.log("Kunde inte spela upp ljudet:", error);
+        });
+
+    }
+
+    // Markera att ett pris har valts
+    hasChosenBefore = true;
+
     document.getElementById("prizeModal").classList.remove("show");
 
     document.getElementById("winner").textContent = prize;
@@ -262,12 +286,24 @@ function choosePrize(prize) {
     launchConfetti();
 }
 
+// Tillbaka till prisalternativen
+function goBack() {
+
+    document.getElementById("result").classList.remove("show");
+    document.getElementById("prizeModal").classList.add("show");
+
+}
+
 function launchConfetti() {
+
     const emojis = ["🎉", "🎊", "💰", "💸", "🥳", "✨", "🍟"];
 
     for (let i = 0; i < 80; i++) {
+
         const confetti = document.createElement("div");
+
         confetti.className = "confetti";
+
         confetti.textContent =
             emojis[Math.floor(Math.random() * emojis.length)];
 
@@ -279,6 +315,7 @@ function launchConfetti() {
         setTimeout(() => confetti.remove(), 5000);
     }
 }
+
 </script>
 
 </body>
