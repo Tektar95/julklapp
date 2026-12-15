@@ -1,0 +1,216 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SUPER Duper Awesome Christmas Game</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        min-height: 100vh;
+        overflow: hidden;
+        font-family: "Courier New", monospace;
+        background: #080018;
+        color: white;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+    }
+
+    /* Background video */
+    .video-background {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        z-index: -2;
+        background: #080018;
+    }
+
+    .video-background iframe {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 177.78vh;
+        height: 100vh;
+        min-width: 100vw;
+        min-height: 56.25vw;
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+    }
+
+    /* Dark overlay so text stays readable */
+    .overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 20, 0.58);
+        z-index: -1;
+    }
+
+    .container {
+        width: 90%;
+        max-width: 900px;
+        padding: 35px 20px;
+        border: 5px solid #fff;
+        outline: 5px solid #ff00ff;
+        background: rgba(15, 0, 45, 0.82);
+        box-shadow:
+            0 0 15px #00ffff,
+            0 0 35px #ff00ff,
+            0 0 65px #ff0000;
+        animation: borderGlow 2s infinite alternate;
+    }
+
+    h1 {
+        font-size: clamp(32px, 7vw, 65px);
+        line-height: 1.15;
+        color: #ffff00;
+        text-shadow:
+            4px 4px #ff00ff,
+            7px 7px #00ffff,
+            0 0 20px #ffff00;
+        animation: titlePulse 1.5s infinite alternate;
+        margin: 10px 0 25px;
+    }
+
+    .welcome {
+        font-size: clamp(19px, 3vw, 27px);
+        color: #00ffff;
+        text-shadow: 2px 2px #ff00ff;
+        margin-bottom: 35px;
+    }
+
+    .start-text {
+        font-size: clamp(18px, 3vw, 25px);
+        color: white;
+        margin-bottom: 25px;
+    }
+
+    /* Retro arcade button */
+    .start-button {
+        display: inline-block;
+        padding: 20px 55px;
+        font-family: "Courier New", monospace;
+        font-size: clamp(28px, 5vw, 42px);
+        font-weight: bold;
+        text-decoration: none;
+        color: #fff;
+        background: linear-gradient(180deg, #ff3333, #a00000);
+        border: 5px solid #ffff00;
+        border-radius: 12px;
+        text-shadow: 3px 3px #700000;
+        box-shadow:
+            0 8px 0 #650000,
+            0 0 15px #ff0000,
+            0 0 35px #ff00ff;
+        cursor: pointer;
+        animation: buttonFlash 0.8s infinite alternate;
+        transition: transform 0.15s;
+    }
+
+    .start-button:hover {
+        transform: scale(1.12);
+        background: linear-gradient(180deg, #ffff00, #ff8800);
+        color: #ff0000;
+        text-shadow: none;
+    }
+
+    .start-button:active {
+        transform: translateY(7px) scale(0.98);
+        box-shadow: 0 1px 0 #650000;
+    }
+
+    .decorations {
+        font-size: clamp(25px, 5vw, 42px);
+        margin: 20px 0;
+        animation: wobble 2s infinite;
+    }
+
+    @keyframes titlePulse {
+        from { transform: scale(1); }
+        to { transform: scale(1.04); }
+    }
+
+    @keyframes buttonFlash {
+        from {
+            filter: brightness(1);
+            box-shadow: 0 8px 0 #650000, 0 0 15px #ff0000;
+        }
+        to {
+            filter: brightness(1.5);
+            box-shadow: 0 8px 0 #650000, 0 0 35px #ffff00;
+        }
+    }
+
+    @keyframes borderGlow {
+        from { outline-color: #ff00ff; }
+        to { outline-color: #00ffff; }
+    }
+
+    @keyframes wobble {
+        0%, 100% { transform: rotate(-3deg); }
+        50% { transform: rotate(3deg); }
+    }
+
+    @media (max-width: 600px) {
+        .container {
+            padding: 25px 12px;
+        }
+
+        .start-button {
+            padding: 16px 35px;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<!-- Background YouTube video, starting at 25 seconds -->
+<div class="video-background">
+    <iframe
+        src="https://www.youtube.com/embed/NUA16VWlGuA?start=25&autoplay=1&mute=1&controls=0&loop=1&playlist=NUA16VWlGuA&playsinline=1"
+        title="Christmas background video"
+        frameborder="0"
+        allow="autoplay; encrypted-media; picture-in-picture"
+        allowfullscreen>
+    </iframe>
+</div>
+
+<div class="overlay"></div>
+
+<div class="container">
+
+    <div class="decorations">🎅 🎄 ⭐ 🎁</div>
+
+    <h1>
+        HAPPY CHRISTMAS!<br>
+        Welcome to the<br>
+        SUPER Duper Awesome<br>
+        Christmas Game!!!
+    </h1>
+
+    <div class="welcome">
+        🎄 Are you ready for some Christmas madness? 🎄
+    </div>
+
+    <div class="start-text">
+        Click Start to Start the Game!
+    </div>
+
+    <a href="index.html" class="start-button">
+        ▶ START!
+    </a>
+
+    <div class="decorations">❄️ 🎁 🦌 ❄️</div>
+
+</div>
+
+</body>
+</html>
