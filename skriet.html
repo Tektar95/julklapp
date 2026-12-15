@@ -172,6 +172,7 @@ let johanInterval;
 let firstTimer;
 let secondTimer;
 let thirdTimer;
+let finalMessageTimer;
 
 let johanStarted = false;
 let johanStopped = false;
@@ -209,7 +210,8 @@ function checkAnswer() {
 
             moveJohan();
 
-            johanInterval = setInterval(moveJohan, 50);
+            currentSpeed = 50;
+            johanInterval = setInterval(moveJohan, currentSpeed);
 
             // Första frågan efter 8 sekunder
             firstTimer = setTimeout(showFirstChoice, 8000);
@@ -269,29 +271,28 @@ function showFirstChoice() {
             {
                 text: "JA",
                 action: () => {
-                    // Byt till långsammare rörelse
-                    clearInterval(johanInterval);
-                    currentSpeed = 500;
-                    johanInterval = setInterval(moveJohan, 500);
 
-                    // Spela lugn.mp4
+                    clearInterval(johanInterval);
+
+                    currentSpeed = 500;
+                    johanInterval = setInterval(moveJohan, currentSpeed);
+
                     playEffect("lugn.mp4");
+
+                    startSecondTimer();
                 }
             },
             {
                 text: "NEJ, JAG GILLAR EN UTMANING",
                 action: () => {
-                    // Behåll ursprunglig hastighet
+                    startSecondTimer();
                 }
             }
         ]
     );
-
-    // Andra frågan kommer 8 sekunder efter valet
-    // Den startas i funktionen efter första valet.
 }
 
-// Andra frågan
+// Andra frågan efter 8 sekunder
 function startSecondTimer() {
 
     clearTimeout(secondTimer);
@@ -306,7 +307,6 @@ function startSecondTimer() {
                 {
                     text: "JA",
                     action: () => {
-                        // Johan fortsätter i samma hastighet
                         startThirdTimer();
                     }
                 },
@@ -329,9 +329,23 @@ function startThirdTimer() {
 
         if (johanStopped) return;
 
-        stopJohan();
+        // Stoppa rörelsen men låt videon fortsätta spela
+        clearInterval(johanInterval);
 
         finalMessage.style.display = "flex";
+
+        // Dölj meddelandet efter 6 sekunder
+        finalMessageTimer = setTimeout(() => {
+
+            finalMessage.style.display = "none";
+
+            // Johan börjar röra sig igen
+            currentSpeed = 500;
+            johanStopped = false;
+
+            johanInterval = setInterval(moveJohan, currentSpeed);
+
+        }, 6000);
 
     }, 8000);
 }
@@ -342,6 +356,7 @@ function playEffect(filename) {
     soundEffect.pause();
     soundEffect.currentTime = 0;
     soundEffect.src = filename;
+
     soundEffect.play().catch(error => {
         console.log("Kunde inte spela upp:", error);
     });
@@ -350,86 +365,47 @@ function playEffect(filename) {
 // Johan dör
 function killJohan() {
 
-    stopJohan();
+    // Stoppa rörelsen
+    clearInterval(johanInterval);
 
-    // Spela upp gun.mp4
-    playEffect("gun.mp4");
+    // Stoppa eventuella timers
+    clearTimeout(firstTimer);
+    clearTimeout(secondTimer);
+    clearTimeout(thirdTimer);
+    clearTimeout(finalMessageTimer);
+
+    // Johan ska inte längre räknas som stoppad,
+    // eftersom han fortfarande ska vara klickbar.
+    johanStopped = false;
+
+    // Spela upp gun.mp3
+    playEffect("gun.mp3");
 
     // Rotera Johan så att han ligger ner
     johan.style.transform = "rotate(90deg)";
 
-    // Förhindra att klick tar spelaren vidare
-    johan.onclick = null;
-}
-
-// Stoppa Johan
-function stopJohan() {
-
-    johanStopped = true;
-
-    clearInterval(johanInterval);
-    clearTimeout(firstTimer);
-    clearTimeout(secondTimer);
-    clearTimeout(thirdTimer);
-
-    johan.pause();
+    // Johan ska fortfarande kunna klickas på!
+    johan.onclick = goToNextQuestion;
 }
 
 // Klick på Johan tar personen vidare
 function goToNextQuestion() {
 
-    if (johanStopped) return;
-
     clearInterval(johanInterval);
     clearTimeout(firstTimer);
     clearTimeout(secondTimer);
     clearTimeout(thirdTimer);
+    clearTimeout(finalMessageTimer);
 
     window.location.href = "tobbe.html";
 }
 
-// Starta andra frågans timer efter första valet
-choiceOverlay.addEventListener("click", function(event) {
-    // Avsiktligt tom; valhanteringen sköts av knapparna.
-});
-
 // Anpassa positionen när skärmen ändrar storlek
 window.addEventListener("resize", () => {
-    if (!johanStopped && johan.style.display === "block") {
+    if (johan.style.display === "block") {
         moveJohan();
     }
 });
-
-// Korrekt tidskedja:
-// Första valet -> 8 sekunder -> andra valet -> 8 sekunder -> slutmeddelande.
-const originalShowFirstChoice = showFirstChoice;
-
-showFirstChoice = function() {
-
-    if (johanStopped) return;
-
-    showChoice(
-        "Vill du att Johan lugnar ner sig?",
-        [
-            {
-                text: "JA",
-                action: () => {
-                    clearInterval(johanInterval);
-                    currentSpeed = 500;
-                    johanInterval = setInterval(moveJohan, 500);
-                    playEffect("lugn.mp4");
-                    startSecondTimer();
-                }
-            },
-            {
-                text: "NEJ, JAG GILLAR EN UTMANING",
-                action: () => {
-                    startSecondTimer();
-                }
-            }
-        ]
-    );
-};
 
 </script>
 
