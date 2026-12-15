@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Demon Slayer: Breathing Battles</title>
+<style>
+:root{--ink:#f7f2e9;--muted:#c9c4c0;--panel:rgba(15,18,31,.88);--red:#e34b55;--gold:#f2c46d;--blue:#69c5ed}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:Georgia,serif;background:radial-gradient(circle at 50% 15%,#51334d 0,#211d35 42%,#0d1323 100%);overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;background:repeating-linear-gradient(120deg,transparent 0 42px,#fff 43px 44px,transparent 45px 90px)}
+main{width:min(1000px,94vw);margin:0 auto;padding:26px 0 45px}
+header{text-align:center;margin-bottom:20px}
+h1{font-size:clamp(2rem,6vw,3.8rem);margin:0;color:#ffe4ae;text-shadow:0 4px 0 #7b283b,0 0 25px #f06b70;letter-spacing:2px}
+.subtitle{color:#d8d0d5;margin:8px 0 0;font:14px Arial,sans-serif;letter-spacing:2px;text-transform:uppercase}
+.panel{background:var(--panel);border:1px solid rgba(255,220,170,.35);border-radius:18px;padding:22px;box-shadow:0 18px 55px #0008;backdrop-filter:blur(8px)}
+h2{margin:0 0 14px;color:#ffe4ae}
+#selectScreen .roster{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:13px}
+.hero-card{border:1px solid #ffffff30;background:linear-gradient(145deg,#ffffff12,#00000030);border-radius:14px;padding:15px;text-align:center;cursor:pointer;transition:.18s}
+.hero-card:hover{transform:translateY(-4px);border-color:var(--gold);background:#ffffff1c}
+.hero-card.selected{outline:2px solid var(--gold);background:#d99a4a24}
+.portrait{height:110px;display:grid;place-items:center;font-size:70px;filter:drop-shadow(0 8px 6px #0008)}
+.hero-card h3{margin:6px 0;color:#ffe4ae}
+.hero-card p{font:13px Arial,sans-serif;color:var(--muted);min-height:34px;margin:5px 0}
+.statline{font:12px Arial,sans-serif;color:#cde5ef}
+button{border:0;border-radius:10px;padding:12px 17px;font-weight:bold;cursor:pointer;transition:.15s}
+button:hover{filter:brightness(1.12);transform:translateY(-1px)}
+button:disabled{opacity:.38;cursor:not-allowed;transform:none}
+.primary{background:linear-gradient(135deg,#f3ca79,#d8794b);color:#261b20;font-size:16px}
+.action{background:#263c59;color:#fff;border:1px solid #91c9df}
+.action.special{background:linear-gradient(135deg,#8c3549,#4a284f);border-color:#eaa0a8}
+#startBtn{display:block;margin:20px auto 0;min-width:220px}
+.hidden{display:none!important}
+.battle-top{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.stage{background:linear-gradient(180deg,#26354b,#171c31 72%);border-radius:15px;padding:18px;position:relative;overflow:hidden;border:1px solid #ffffff25}
+.stage:after{content:"";position:absolute;inset:auto -10% -55px;height:120px;background:#111827;border-radius:50%;opacity:.6}
+.fighters{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end;min-height:230px;position:relative;z-index:1}
+.fighter{text-align:center}
+.fighter.enemy{align-self:start}
+.fighter .avatar{font-size:clamp(65px,12vw,105px);height:120px;display:grid;place-items:center;filter:drop-shadow(0 12px 8px #0009)}
+.fighter.enemy .avatar{transform:scaleX(-1)}
+.fighter-name{font-weight:bold;font-size:19px;color:#ffe5b2}
+.health-wrap{height:13px;background:#412b39;border-radius:20px;overflow:hidden;margin:7px auto 4px;max-width:260px;border:1px solid #ffffff40}
+.health{height:100%;width:100%;background:linear-gradient(90deg,#4cce8c,#b5e66c);transition:width .35s}
+.enemy .health{background:linear-gradient(90deg,#e85a5a,#f3a05f)}
+.hptext{font:12px Arial,sans-serif;color:#ddd}
+.vs{align-self:center;font:bold 20px Arial;color:#f2c46d;text-shadow:0 2px 6px #000}
+.info-row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:13px 0;font:13px Arial,sans-serif;color:#d9d4db}
+.moves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.move{min-height:64px;text-align:left;display:flex;flex-direction:column;gap:4px}
+.move strong{font-size:15px}
+.move small{font-weight:normal;opacity:.8}
+#log{margin-top:14px;min-height:82px;background:#080d19a8;border:1px solid #ffffff1b;border-radius:12px;padding:13px;font:14px/1.5 Arial,sans-serif;color:#eee}
+#nextBtn{margin-top:13px}
+.footer{text-align:center;color:#aaa;font:11px Arial,sans-serif;margin-top:18px}
+@media(max-width:560px){main{padding-top:17px}.panel{padding:15px}.fighters{min-height:195px}.fighter .avatar{height:95px}.moves{grid-template-columns:1fr 1fr}.move{padding:10px 8px}.vs{font-size:14px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>DEMON SLAYER</h1>
+<p class="subtitle">Breathing Battles · ett faninspirerat turbaserat stridsspel</p>
+</header>
+
+<section id="selectScreen" class="panel">
+<h2>Välj din kämpe</h2>
+<p style="color:#d1cbd2;font:14px Arial,sans-serif;margin-top:-5px">Välj en demonjägare. Besegra demonerna för att ta dig vidare!</p>
+<div class="roster" id="roster"></div>
+<button id="startBtn" class="primary" disabled>STARTA STRIDEN ⚔️</button>
+</section>
+
+<section id="battleScreen" class="panel hidden">
+<div class="battle-top"><div><h2 id="roundTitle">Strid 1</h2><div id="progress" style="font:12px Arial;color:#c9c4c0">Demon 1 av 3</div></div><button id="restartBtn" class="action">Börja om</button></div>
+<div class="stage">
+<div class="fighters">
+<div class="fighter">
+<div class="avatar" id="playerAvatar">🌊</div><div class="fighter-name" id="playerName">Tanjiro</div>
+<div class="health-wrap"><div class="health" id="playerHealth"></div></div><div class="hptext" id="playerHpText"></div>
+</div>
+<div class="vs">VS</div>
+<div class="fighter enemy">
+<div class="avatar" id="enemyAvatar">👹</div><div class="fighter-name" id="enemyName">Hand Demon</div>
+<div class="health-wrap"><div class="health" id="enemyHealth"></div></div><div class="hptext" id="enemyHpText"></div>
+</div>
+</div>
+</div>
+<div class="info-row"><span id="playerTrait">Andningsteknik: Vatten</span><span id="energyText">Fokus: 2/2</span></div>
+<h2 style="font-size:18px;margin:10px 0 0">Välj din attack</h2>
+<div class="moves" id="moves"></div>
+<div id="log" aria-live="polite">Striden börjar! Vad blir ditt nästa drag?</div>
+<button id="nextBtn" class="primary hidden">Nästa demon →</button>
+</section>
+<div class="footer">Fanprojekt för privat bruk · inga officiella bilder eller tillgångar används.</div>
+</main>
+<script>
+const heroes=[
+ {id:'tanjiro',name:'Tanjiro',emoji:'🎴',style:'Vattenandning',desc:'Balanserad kämpe med pålitliga attacker.',hp:120,energy:3,moves:[['Vattenyta',22,0,'En snabb, säker attack.'],['Vattenhjul',32,1,'En kraftfull snurrande attack.'],['Koncentrerad andning',0,0,'Återställ 1 fokus och läk 12 HP.'],['Hinokami Kagura',48,2,'En mäktig specialattack.']]},
+ {id:'nezuko',name:'Nezuko',emoji:'🎋',style:'Bloddemonkonst',desc:'Snabb och uthållig med explosiv kraft.',hp:110,energy:3,moves:[['Klösande slag',20,0,'Snabb närstridsattack.'],['Exploderande blod',34,1,'Brännande demonblod.'],['Demonisk återhämtning',0,0,'Läk 20 HP.'],['Blodexplosion',50,2,'En förödande specialattack.']]},
+ {id:'zenitsu',name:'Zenitsu',emoji:'⚡',style:'Åskandning',desc:'Snabba attacker som kan slå riktigt hårt.',hp:95,energy:3,moves:[['Blixtsnabbt hugg',25,0,'En blixtsnabb attack.'],['Åskklapp',36,1,'En stark elektrisk stöt.'],['Samla mod',0,0,'Återställ 1 fokus och läk 10 HP.'],['Första formen: Gudomlig hastighet',54,2,'En extremt snabb specialattack.']]},
+ {id:'inosuke',name:'Inosuke',emoji:'🐗',style:'Odjursandning',desc:'Aggressiv slagskämpe med hög skada.',hp:115,energy:3,moves:[['Skärande bett',24,0,'Vild och direkt attack.'],['Slit sönder',38,1,'Två brutala hugg.'],['Vild instinkt',0,0,'Läk 12 HP och återställ 1 fokus.'],['Rivande storm',52,2,'En rasande specialattack.']]}
+];
+const demons=[
+ {name:'Handdemonen',emoji:'👹',hp:95,damage:13},
+ {name:'Träskdemonen',emoji:'🫧',hp:125,damage:16},
+ {name:'Rui',emoji:'🕷️',hp:155,damage:19}
+];
+let hero=null,enemyIndex=0,playerHP=0,enemyHP=0,energy=0,turnLocked=false,ended=false;
+const $=id=>document.getElementById(id);
+function renderRoster(){
+ $('roster').innerHTML=heroes.map(h=>`<div class="hero-card" data-id="${h.id}"><div class="portrait">${h.emoji}</div><h3>${h.name}</h3><p>${h.desc}</p><div class="statline">❤️ ${h.hp} HP · ✨ ${h.energy} fokus</div></div>`).join('');
+ document.querySelectorAll('.hero-card').forEach(card=>card.addEventListener('click',()=>{hero=heroes.find(h=>h.id===card.dataset.id);document.querySelectorAll('.hero-card').forEach(c=>c.classList.toggle('selected',c===card));$('startBtn').disabled=false;}));
+}
+function startGame(){enemyIndex=0;playerHP=hero.hp;energy=hero.energy;$('selectScreen').classList.add('hidden');$('battleScreen').classList.remove('hidden');startEnemy();}
+function startEnemy(){const d=demons[enemyIndex];enemyHP=d.hp;turnLocked=false;ended=false;$('roundTitle').textContent='Strid '+(enemyIndex+1);$('progress').textContent=`Demon ${enemyIndex+1} av ${demons.length}`;$('playerAvatar').textContent=hero.emoji;$('playerName').textContent=hero.name;$('enemyAvatar').textContent=d.emoji;$('enemyName').textContent=d.name;$('playerTrait').textContent='Andningsteknik: '+hero.style;$('nextBtn').classList.add('hidden');$('log').textContent=`${d.name} står i vägen! ${hero.name}, gör dig redo!` ;render();}
+function render(){const d=demons[enemyIndex];$('playerHealth').style.width=Math.max(0,playerHP/hero.hp*100)+'%';$('enemyHealth').style.width=Math.max(0,enemyHP/d.hp*100)+'%';$('playerHpText').textContent=`${Math.max(0,playerHP)} / ${hero.hp} HP`;$('enemyHpText').textContent=`${Math.max(0,enemyHP)} / ${d.hp} HP`;$('energyText').textContent=`Fokus: ${energy}/${hero.energy}`;$('moves').innerHTML=hero.moves.map((m,i)=>`<button class="action move ${i===3?'special':''}" data-move="${i}" ${turnLocked||ended||energy<m[2]?'disabled':''}><strong>${m[0]}</strong><small>${m[1]===0?'Läkning / fokus':`Skada: ${m[1]}`} · Fokus: ${m[2]}</small></button>`).join('');document.querySelectorAll('[data-move]').forEach(b=>b.addEventListener('click',()=>playerMove(Number(b.dataset.move))));}
+function playerMove(i){if(turnLocked||ended)return;const m=hero.moves[i];if(energy<m[2])return;turnLocked=true;energy-=m[2];if(m[1]===0){const heal=m[0].includes('återhämtning')?20:(m[0].includes('mod')?10:(m[0].includes('instinkt')?12:12));playerHP=Math.min(hero.hp,playerHP+heal);if(!m[0].includes('återhämtning'))energy=Math.min(hero.energy,energy+1);$('log').textContent=`${hero.name} använder ${m[0]}! ${m[2]===0?'': ''}Du återhämtar ${heal} HP.`;}else{const crit=Math.random()<.16?1.5:1;const damage=Math.round(m[1]*crit);enemyHP=Math.max(0,enemyHP-damage);$('log').textContent=`${hero.name} använder ${m[0]}! ${damage} skada${crit>1?' — KRITISK TRÄFF!':''} ⚔️`; }
+render();if(enemyHP<=0){winBattle();return;}setTimeout(enemyTurn,750);}
+function enemyTurn(){if(ended)return;const d=demons[enemyIndex];const damage=Math.round(d.damage*(.85+Math.random()*.4));playerHP=Math.max(0,playerHP-damage);$('log').textContent+=` ${d.name} går till motattack och gör ${damage} skada!` ;if(playerHP<=0){ended=true;$('log').textContent+=' Du har blivit besegrad… Försök igen med en annan strategi!';$('nextBtn').textContent='Försök igen';$('nextBtn').classList.remove('hidden');}else{energy=Math.min(hero.energy,energy+1);turnLocked=false;render();}}
+function winBattle(){ended=true;if(enemyIndex===demons.length-1){$('log').textContent+=' Demonernas hot är över! Du har vunnit hela striden! 🏆';$('nextBtn').textContent='Spela igen';}else{$('log').textContent+=` ${demons[enemyIndex].name} är besegrad!`; $('nextBtn').textContent='Nästa demon →';} $('nextBtn').classList.remove('hidden');}
+$('startBtn').addEventListener('click',startGame);
+$('nextBtn').addEventListener('click',()=>{if(playerHP<=0){playerHP=hero.hp;energy=hero.energy;enemyIndex=0;startEnemy();return;}if(enemyIndex===demons.length-1){$('battleScreen').classList.add('hidden');$('selectScreen').classList.remove('hidden');hero=null;$('startBtn').disabled=true;document.querySelectorAll('.hero-card').forEach(c=>c.classList.remove('selected'));return;}enemyIndex++;playerHP=Math.min(hero.hp,playerHP+18);energy=hero.energy;startEnemy();});
+$('restartBtn').addEventListener('click',()=>{playerHP=hero.hp;energy=hero.energy;enemyIndex=0;startEnemy();});
+renderRoster();
+</script>
+</body>
+</html>
