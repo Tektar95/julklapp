@@ -81,12 +81,13 @@ button {
 
 /* Dialogrutor */
 #choiceOverlay,
-#finalMessage {
+#finalMessage,
+#calmVideoOverlay {
     display: none;
     position: fixed;
     inset: 0;
     z-index: 200;
-    background: rgba(0, 0, 0, 0.75);
+    background: rgba(0, 0, 0, 0.85);
     justify-content: center;
     align-items: center;
     padding: 20px;
@@ -114,6 +115,39 @@ button {
 
 #soundEffect {
     display: none;
+}
+
+/* YouTube-fönstret */
+#calmVideoOverlay {
+    z-index: 300;
+    background: rgba(0, 0, 0, 0.95);
+}
+
+#calmVideoDialog {
+    background: #171717;
+    color: white;
+    border: 3px solid gold;
+    box-shadow: 0 0 30px gold;
+    max-width: 500px;
+    padding: 20px;
+}
+
+#calmVideoDialog h2 {
+    color: gold;
+}
+
+#calmYoutubePlayer {
+    width: 100%;
+    aspect-ratio: 9 / 16;
+    max-height: 65vh;
+    margin: 15px auto 0;
+}
+
+#calmYoutubePlayer iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: 12px;
 }
 </style>
 </head>
@@ -166,6 +200,18 @@ button {
     </div>
 </div>
 
+<!-- YouTube-klippet när Johan lugnar ner sig -->
+<div id="calmVideoOverlay">
+    <div class="dialog" id="calmVideoDialog">
+        <h2>Johan har lugnat ner sig... 🧘</h2>
+        <p>Nu kan du fortsätta!</p>
+        <div id="calmYoutubePlayer"></div>
+    </div>
+</div>
+
+<!-- YouTube IFrame API -->
+<script src="https://www.youtube.com/iframe_api"></script>
+
 <script>
 
 let johanInterval;
@@ -178,12 +224,27 @@ let johanStarted = false;
 let johanStopped = false;
 let currentSpeed = 50;
 
+let youtubeReady = false;
+let youtubePlayer = null;
+let youtubeFinished = false;
+
 const johan = document.getElementById("johan");
 const choiceOverlay = document.getElementById("choiceOverlay");
 const choiceQuestion = document.getElementById("choiceQuestion");
 const choiceButtons = document.getElementById("choiceButtons");
 const finalMessage = document.getElementById("finalMessage");
 const soundEffect = document.getElementById("soundEffect");
+const calmVideoOverlay = document.getElementById("calmVideoOverlay");
+
+// Anropas automatiskt när YouTube API har laddats.
+function onYouTubeIframeAPIReady() {
+    youtubeReady = true;
+}
+
+
+/* ==========================
+   RÄTT SVAR
+========================== */
 
 function checkAnswer() {
 
@@ -223,6 +284,11 @@ function checkAnswer() {
     }
 }
 
+
+/* ==========================
+   JOHANS RÖRELSE
+========================== */
+
 // Slumpmässig position
 function moveJohan() {
 
@@ -238,7 +304,11 @@ function moveJohan() {
     johan.style.top = y + "px";
 }
 
-// Visa dialog
+
+/* ==========================
+   DIALOGER
+========================== */
+
 function showChoice(question, options) {
 
     choiceQuestion.innerText = question;
@@ -260,7 +330,11 @@ function showChoice(question, options) {
     choiceOverlay.style.display = "flex";
 }
 
-// Första frågan
+
+/* ==========================
+   FÖRSTA FRÅGAN
+========================== */
+
 function showFirstChoice() {
 
     if (johanStopped) return;
@@ -270,15 +344,18 @@ function showFirstChoice() {
         [
             {
                 text: "JA",
-                action: () => {
+                action: async () => {
 
+                    // Johan rör sig långsammare.
                     clearInterval(johanInterval);
 
                     currentSpeed = 500;
                     johanInterval = setInterval(moveJohan, currentSpeed);
 
-                    playEffect("lugn.mp4");
+                    // Spela YouTube-klippet från sekund 4.
+                    await playCalmJohanVideo();
 
+                    // Fortsätt sedan till nästa fråga.
                     startSecondTimer();
                 }
             },
@@ -291,6 +368,134 @@ function showFirstChoice() {
         ]
     );
 }
+
+
+/* ==========================
+   YOUTUBE: JOHAN LUGNAR SIG
+========================== */
+
+function playCalmJohanVideo() {
+
+    return new Promise(resolve => {
+
+        let finished = false;
+        let apiWaitTimer = null;
+        let fallbackTimer = null;
+        let apiCheckInterval = null;
+
+        youtubeFinished = false;
+
+        calmVideoOverlay.style.display = "flex";
+
+        function finishVideo() {
+
+            if (finished) return;
+
+            finished = true;
+            youtubeFinished = true;
+
+            clearTimeout(apiWaitTimer);
+            clearTimeout(fallbackTimer);
+            clearInterval(apiCheckInterval);
+
+            if (youtubePlayer) {
+                try {
+                    youtubePlayer.stopVideo();
+                    youtubePlayer.destroy();
+                } catch (error) {
+                    console.log("Kunde inte stänga YouTube-spelaren:", error);
+                }
+
+                youtubePlayer = null;
+            }
+
+            document.getElementById("calmYoutubePlayer").innerHTML = "";
+            calmVideoOverlay.style.display = "none";
+
+            resolve();
+        }
+
+        // Säkerhetsgräns om videon aldrig avslutas.
+        fallbackTimer = setTimeout(() => {
+            console.log("YouTube-videon nådde tidsgränsen.");
+            finishVideo();
+        }, 120000);
+
+        function createPlayer() {
+
+            if (finished || youtubePlayer) return;
+
+            if (!window.YT || !YT.Player) return;
+
+            document.getElementById("calmYoutubePlayer").innerHTML =
+                '<div id="calmJohanFrame"></div>';
+
+            youtubePlayer = new YT.Player("calmJohanFrame", {
+
+                videoId: "xZuqq9LuPuE",
+
+                playerVars: {
+                    autoplay: 1,
+                    start: 4,
+                    controls: 1,
+                    rel: 0,
+                    playsinline: 1
+                },
+
+                events: {
+
+                    onReady: function(event) {
+                        event.target.seekTo(4, true);
+                        event.target.playVideo();
+                    },
+
+                    onStateChange: function(event) {
+
+                        if (event.data === YT.PlayerState.ENDED) {
+                            finishVideo();
+                        }
+                    },
+
+                    onError: function(event) {
+                        console.log("YouTube-fel:", event.data);
+                        finishVideo();
+                    }
+                }
+            });
+        }
+
+        // Om API redan laddats skapas spelaren direkt.
+        if (youtubeReady && window.YT && YT.Player) {
+            createPlayer();
+            return;
+        }
+
+        // Annars väntar vi en kort stund på att API ska laddas.
+        apiCheckInterval = setInterval(() => {
+
+            if (youtubeReady && window.YT && YT.Player) {
+                clearInterval(apiCheckInterval);
+                createPlayer();
+            }
+
+        }, 200);
+
+        apiWaitTimer = setTimeout(() => {
+
+            if (!youtubePlayer) {
+                console.log("YouTube API kunde inte laddas.");
+                finishVideo();
+            }
+
+        }, 15000);
+
+    });
+}
+
+
+/* ==========================
+   ANDRA FRÅGAN
+========================== */
 
 // Andra frågan efter 8 sekunder
 function startSecondTimer() {
@@ -322,6 +527,11 @@ function startSecondTimer() {
     }, 8000);
 }
 
+
+/* ==========================
+   TREDJE STEGET
+========================== */
+
 // Tredje steget efter ytterligare 8 sekunder
 function startThirdTimer() {
 
@@ -350,6 +560,11 @@ function startThirdTimer() {
     }, 8000);
 }
 
+
+/* ==========================
+   LJUD / VIDEOEFFEKT
+========================== */
+
 // Spela upp ljud/videoeffekt
 function playEffect(filename) {
 
@@ -362,7 +577,11 @@ function playEffect(filename) {
     });
 }
 
-// Johan dör
+
+/* ==========================
+   JOHAN DÖR
+========================== */
+
 function killJohan() {
 
     // Stoppa rörelsen
@@ -388,10 +607,16 @@ function killJohan() {
     johan.onclick = goToNextQuestion;
 }
 
+
+/* ==========================
+   GÅ VIDARE
+========================== */
+
 // Klick på Johan tar personen vidare
 function goToNextQuestion() {
 
     clearInterval(johanInterval);
+
     clearTimeout(firstTimer);
     clearTimeout(secondTimer);
     clearTimeout(thirdTimer);
@@ -400,11 +625,18 @@ function goToNextQuestion() {
     window.location.href = "tobbe.html";
 }
 
+
+/* ==========================
+   SKÄRMSTORLEK
+========================== */
+
 // Anpassa positionen när skärmen ändrar storlek
 window.addEventListener("resize", () => {
+
     if (johan.style.display === "block") {
         moveJohan();
     }
+
 });
 
 </script>
