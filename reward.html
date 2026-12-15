@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="sv">
 <head>
@@ -167,6 +167,7 @@ p { font-size: 20px; }
     background: #171717;
 }
 
+
 /* SPELET */
 
 #gameScreen {
@@ -176,6 +177,16 @@ p { font-size: 20px; }
     overflow: hidden;
     background: black;
     padding: 0;
+
+    /* NYTT: SIDOLAYOUT */
+    display: none;
+    flex-direction: row;
+    align-items: stretch;
+    justify-content: flex-start;
+}
+
+#gameScreen.show {
+    display: flex;
 }
 
 #backgroundVideo {
@@ -187,11 +198,57 @@ p { font-size: 20px; }
     z-index: 0;
 }
 
+/* NYTT: SPELFÖRKLARING */
+
+#gameGuide {
+    position: relative;
+    z-index: 6;
+    flex: 0 0 280px;
+    width: 280px;
+    height: 100%;
+    overflow-y: auto;
+    padding: 22px 18px;
+    text-align: left;
+    background: rgba(0,0,0,.96);
+    border-right: 2px solid gold;
+    color: white;
+}
+
+#gameGuide h2 {
+    color: gold;
+    font-size: 23px;
+    margin: 0 0 18px;
+    text-align: center;
+}
+
+#gameGuide h3 {
+    color: #ff5555;
+    font-size: 17px;
+    margin: 20px 0 7px;
+}
+
+#gameGuide p {
+    font-size: 14px;
+    line-height: 1.5;
+    margin: 6px 0;
+}
+
+#gameGuide .guideNote {
+    color: #ffd966;
+    font-weight: bold;
+    margin-top: 18px;
+}
+
+/* SPELYTAN */
+
 #gameOverlay {
     position: relative;
     z-index: 2;
-    width: 100%;
-    min-height: 100%;
+    flex: 1;
+    min-width: 0;
+    width: auto;
+    height: 100%;
+    min-height: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -424,8 +481,52 @@ p { font-size: 20px; }
 #rescueModal { z-index: 4100; }
 #noRescueModal { z-index: 4200; }
 
+/* MOBILANPASSNING */
+
+@media(max-width:850px) {
+    #gameScreen {
+        flex-direction: column;
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+
+    #gameGuide {
+        flex: 0 0 auto;
+        width: 100%;
+        height: auto;
+        max-height: 200px;
+        padding: 12px 18px;
+        border-right: none;
+        border-bottom: 2px solid gold;
+    }
+
+    #gameGuide h2 {
+        font-size: 19px;
+        margin-bottom: 8px;
+    }
+
+    #gameGuide h3 {
+        margin-top: 10px;
+    }
+
+    #gameGuide p {
+        font-size: 13px;
+    }
+
+    #gameOverlay {
+        flex: 1 0 550px;
+        width: 100%;
+        height: auto;
+        min-height: 550px;
+        padding: 10px;
+    }
+
+    #backgroundVideo {
+        position: fixed;
+    }
+}
+
 @media(max-width:500px) {
-    #gameOverlay { padding: 10px; }
     .healthPanel { padding: 8px; }
     .fightButton { padding: 17px 5px; }
 }
@@ -515,6 +616,49 @@ p { font-size: 20px; }
 
 <!-- STRIDSSPELET -->
 <div id="gameScreen" class="screen">
+
+    <!-- NYTT: FAST SPELFÖRKLARING -->
+    <aside id="gameGuide">
+        <h2>⚔️ SÅ SPELAR DU ⚔️</h2>
+
+        <h3>🎯 MÅLET</h3>
+        <p>
+            Besegra Theo! Han har 10 liv.
+            Du väljer mellan att <b>SLÅ</b> eller <b>BLOCKA</b>.
+        </p>
+
+        <h3>👊 STRIDSREGLER</h3>
+        <p>🛡️ <b>Theo blockar:</b> Ingen tar skada.</p>
+        <p>👊 <b>Theo slår:</b> Du förlorar 1 liv om du inte blockar.</p>
+        <p>💥 <b>Båda slår:</b> Båda förlorar 1 liv.</p>
+        <p>💀 <b>Theo skallar:</b> Du förlorar 2 liv om du inte slår.</p>
+        <p>⚡ Slår du under en skallning avbryter du den och Theo förlorar 1 liv.</p>
+
+        <h3>🕺 DANCE PARTY</h3>
+        <p>
+            Blockera 3 av Theos slag i rad utan att ta skada
+            för att få chansen att starta ett dance party!
+        </p>
+        <p>
+            Efter dansen blir Theo stunnad.
+            Då kan du slå honom utan att han försvarar sig.
+        </p>
+
+        <h3>🍺 ÖLBURKEN</h3>
+        <p>
+            <b>HARD / INSANE:</b> När du har 1 liv kvar
+            kan en ölburk dyka upp. Fånga den för fullt liv!
+        </p>
+        <p>
+            <b>TERRIFYING:</b> Skada Theo 5 gånger i rad
+            utan att han dör. Fånga ölburken för att få 2 liv!
+        </p>
+
+        <p class="guideNote">
+            ✨ Klicka på ölburken när den faller för att fånga den!
+        </p>
+    </aside>
+
     <video id="backgroundVideo"
         src="theo.mp4"
         autoplay loop muted playsinline>
@@ -1408,4 +1552,3 @@ function launchConfetti() {
 
 </body>
 </html>
-```
