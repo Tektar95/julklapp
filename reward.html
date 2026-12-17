@@ -475,6 +475,70 @@ p { font-size: 20px; }
     display: block;
 }
 
+/* FÖRLUSTBILD VID SIDAN AV SPELET */
+#lossImage {
+    display: none;
+    position: fixed;
+    right: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: min(23vw, 300px);
+    max-height: 75vh;
+    object-fit: contain;
+    z-index: 3900;
+    border: 3px solid red;
+    border-radius: 14px;
+    box-shadow: 0 0 25px red;
+}
+#lossImage.show { display: block; }
+
+/* DRAGON BALL-DUELL */
+#dragonBallModal { z-index: 4500; }
+.dragonBallBox {
+    width: min(1000px, 100%);
+    height: min(85vh, 850px);
+    padding: 18px;
+    border: 3px solid gold;
+    border-radius: 18px;
+    background: #100b20;
+    box-shadow: 0 0 35px #ff8c00;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+#dragonBallFrame {
+    width: 100%;
+    flex: 1;
+    min-height: 260px;
+    border: 2px solid white;
+    border-radius: 10px;
+    background: black;
+}
+.dragonBallFallback {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+}
+.dragonBallFallback button {
+    padding: 10px 14px;
+    border-radius: 9px;
+    font-weight: bold;
+    cursor: pointer;
+}
+@media(max-width:850px) {
+    #lossImage {
+        right: 8px;
+        top: auto;
+        bottom: 8px;
+        transform: none;
+        width: min(30vw, 150px);
+        max-height: 28vh;
+        z-index: 4300;
+    }
+    .dragonBallBox { height: 90vh; padding: 10px; }
+}
+
 /* GAME OVER */
 
 #gameOverModal { z-index: 4000; }
@@ -730,6 +794,23 @@ p { font-size: 20px; }
     alt="Ölburk"
     onclick="catchBeer()">
 
+<!-- VISAS NÄR SPELAREN FÖRLORAR -->
+<img id="lossImage" src="förlust.jpg" alt="Du förlorade">
+
+<!-- 50/50 DRAGON BALL-DUELL NÄR ÖLEN FÅNGAS -->
+<div class="modal" id="dragonBallModal">
+    <div class="dragonBallBox">
+        <h2 style="color:gold;margin:0">🍺 SKÅL MED THEO! DRAGON BALL-DUELL! 🍺</h2>
+        <p style="margin:0">50/50 – vinn duellen för att skada och stunna Theo!</p>
+        <iframe id="dragonBallFrame" src="about:blank" title="Dragon Ball 50/50-spel"></iframe>
+        <div class="dragonBallFallback">
+            <button onclick="finishDragonBall('player')">Jag vann</button>
+            <button onclick="finishDragonBall('theo')">Theo vann</button>
+        </div>
+        <button class="close" onclick="finishDragonBall('theo')">Stäng / fortsätt utan vinst</button>
+    </div>
+</div>
+
 <!-- GAME OVER -->
 <div class="modal" id="gameOverModal">
     <div class="offerBox">
@@ -823,6 +904,8 @@ p { font-size: 20px; }
 <video id="deathVideo" src="död.mp4" playsinline></video>
 <video id="heroVideo" src="hjälte.mp4" playsinline></video>
 <video id="retryVideo" src="giveup_.mp4" playsinline></video>
+<video id="beerTheoVideo" src="öltheo.mp4" playsinline></video>
+<video id="drunkTheoVideo" src="drunktheo.mp4" playsinline></video>
 
 <video id="fullscreenVideo" playsinline>
     <source src="nejnej-video.mp4" type="video/mp4">
@@ -853,6 +936,7 @@ let busy = false;
 
 let beerAvailable = false;
 let beerUsed = false;
+let dragonBallActive = false;
 
 let hasReturned = false;
 
@@ -989,7 +1073,11 @@ function startGame() {
 
     beerAvailable = false;
     beerUsed = false;
+    dragonBallActive = false;
 
+    $("lossImage").classList.remove("show");
+    $("dragonBallModal").classList.remove("show");
+    $("dragonBallFrame").src = "about:blank";
     $("beer").classList.remove("show");
 
     [
@@ -1329,6 +1417,60 @@ async function catchBeer() {
 
     video.classList.remove("show");
 
+    // Ölen ger sin vanliga HP-effekt och följs av en 50/50-duell med Theo.
+    openDragonBallDuel();
+}
+
+function openDragonBallDuel() {
+    if (gameOver) return;
+    dragonBallActive = true;
+    busy = true;
+    enableButtons(false);
+    $("dragonBallFrame").src = "dragonball.html";
+    $("dragonBallModal").classList.add("show");
+    setStatus("🍺 DU SKÅLAR MED THEO – AVGÖR DRAGON BALL-DUELLEN!");
+}
+
+// dragonball.html kan meddela resultat genom:
+// parent.postMessage({ type: "dragonball-result", winner: "player" }, "*")
+// eller winner: "theo". Fallback-knapparna ovan fungerar också.
+window.addEventListener("message", event => {
+    if (event.origin !== window.location.origin) return;
+    if (!event.data || event.data.type !== "dragonball-result") return;
+    if (event.data.winner === "player" || event.data.winner === "theo") {
+        finishDragonBall(event.data.winner);
+    }
+});
+
+async function finishDragonBall(winner) {
+    if (!dragonBallActive || gameOver) return;
+
+    dragonBallActive = false;
+    $("dragonBallModal").classList.remove("show");
+    $("dragonBallFrame").src = "about:blank";
+
+    if (winner === "player") {
+        // Spelarens vinst: Theo skålar först, dricker sedan och blir därefter
+        // av med 1 HP samt stunnad under exakt en spelrunda.
+        setStatus("🍺 DU VANN! THEO SKÅLAR MED DIG!");
+        await playOverlayVideo("beerTheoVideo", 25000);
+
+        setStatus("🍺 THEO DRICKER EN ARBOGA...");
+        await playOverlayVideo("drunkTheoVideo", 25000);
+
+        theoLives = Math.max(0, theoLives - 1);
+        theoStunned = true;
+        updateLives();
+        setStatus("🥴 THEO HAR FÖRLORAT 1 HP OCH ÄR STUNNAD I EN RUNDA!");
+
+        if (theoLives <= 0) {
+            await endGame(true);
+            return;
+        }
+    } else {
+        setStatus("THEO VANN DUELLEN. FORTSÄTT – VÄLJ SLÅ ELLER BLOCKA!");
+    }
+
     busy = false;
     enableButtons(true);
 }
@@ -1402,6 +1544,7 @@ async function endGame(won) {
     $("beer").classList.remove("show");
 
     if (won) {
+        $("lossImage").classList.remove("show");
         await playOverlayVideo("winVideo", 20000);
 
         $("prizeModal").classList.add("show");
@@ -1410,6 +1553,7 @@ async function endGame(won) {
 
     await playOverlayVideo("deathVideo", 20000);
     await playOverlayVideo("loseVideo", 20000);
+    $("lossImage").classList.add("show");
 
     const canBeRescued =
         (difficulty === "INSANE" ||
