@@ -1,6 +1,6 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="sv">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -18,7 +18,6 @@ body {
     background: radial-gradient(circle, #263c70, #080d20 75%);
     color: white;
     text-align: center;
-    overflow-x: hidden;
 }
 
 .container {
@@ -31,7 +30,6 @@ h1 {
     font-size: 42px;
     color: #ffb000;
     text-shadow: 0 0 15px orange;
-    margin-bottom: 5px;
 }
 
 .subtitle {
@@ -43,12 +41,6 @@ h1 {
     font-size: 90px;
     margin: 15px;
     filter: drop-shadow(0 0 15px orange);
-    animation: aura 2s infinite alternate;
-}
-
-@keyframes aura {
-    from { transform: scale(1); filter: drop-shadow(0 0 8px orange); }
-    to { transform: scale(1.08); filter: drop-shadow(0 0 30px yellow); }
 }
 
 .stats {
@@ -105,13 +97,11 @@ h2 {
     font-size: 25px;
     font-weight: bold;
     cursor: pointer;
-    transition: 0.2s;
 }
 
 .choice:hover {
     transform: translateY(-6px);
     box-shadow: 0 0 25px orange;
-    background: linear-gradient(145deg, #287cdd, #263c80);
 }
 
 .choice:disabled {
@@ -137,7 +127,7 @@ h2 {
     font-size: 14px;
 }
 
-button.restart {
+.restart {
     margin-top: 15px;
     padding: 13px 28px;
     border: none;
@@ -149,32 +139,15 @@ button.restart {
     cursor: pointer;
 }
 
-button.restart:hover {
-    background: #ffe16b;
-    transform: scale(1.05);
-}
-
-.win {
-    animation: win 0.5s ease;
-}
-
-@keyframes win {
-    50% { transform: scale(1.06); }
-}
-
-.lose {
-    animation: lose 0.3s ease;
-}
-
-@keyframes lose {
-    25% { transform: translateX(-8px); }
-    75% { transform: translateX(8px); }
-}
-
 .footer {
     color: #7388af;
     margin-top: 25px;
     font-size: 12px;
+}
+
+@media(max-width:450px) {
+    h1 { font-size: 32px; }
+    .choice { font-size: 20px; }
 }
 </style>
 </head>
@@ -193,10 +166,12 @@ button.restart:hover {
             <strong id="wins">0</strong>
             <span>WINS</span>
         </div>
+
         <div class="stat">
             <strong id="streak">0</strong>
             <span>WIN STREAK</span>
         </div>
+
         <div class="stat">
             <strong id="best">0</strong>
             <span>BEST STREAK</span>
@@ -206,10 +181,12 @@ button.restart:hover {
     <div class="game-box" id="gameBox">
 
         <h2>CHOOSE YOUR DESTINY</h2>
+
         <p>One side wins. One side loses.</p>
-        <p>Can you beat the 50/50 odds?</p>
+        <p>Your score must be exactly 1 to win!</p>
 
         <div class="choices">
+
             <button class="choice" onclick="play(0)" id="left">
                 <div>⚡</div>
                 LEFT
@@ -219,10 +196,14 @@ button.restart:hover {
                 <div>🔥</div>
                 RIGHT
             </button>
+
         </div>
 
         <div id="result">Choose a side to begin!</div>
-        <div id="message">Your journey starts now, Saiyan.</div>
+
+        <div id="message">
+            Your journey starts now, Saiyan.
+        </div>
 
         <button class="restart" onclick="resetGame()">
             RESTART GAME
@@ -237,6 +218,7 @@ button.restart:hover {
 </div>
 
 <script>
+
 let wins = 0;
 let streak = 0;
 let best = 0;
@@ -247,8 +229,6 @@ function play(choice) {
     if (!playing) return;
 
     playing = false;
-
-    const winningSide = Math.random() < 0.5 ? 0 : 1;
 
     const buttons = [
         document.getElementById("left"),
@@ -262,39 +242,71 @@ function play(choice) {
     const goku = document.getElementById("goku");
     const box = document.getElementById("gameBox");
 
-    if (choice === winningSide) {
+    // Slumpmässig vinnande sida
+    const winningSide = Math.random() < 0.5 ? 0 : 1;
+
+    // Spelarens poäng
+    const score = choice === winningSide ? 1 : 0;
+
+    if (score === 1) {
 
         wins++;
         streak++;
 
-        if (streak > best) best = streak;
+        if (streak > best) {
+            best = streak;
+        }
 
         result.innerHTML = "🔥 YOU WIN! 🔥";
-        message.innerHTML = "Amazing! Goku is proud of you!";
-        goku.innerHTML = streak >= 5 ? "🌟" : "🔥";
+        message.innerHTML = "GOKU IS PROUD OF YOU!";
+        goku.innerHTML = "🌟";
 
-        box.className = "game-box win";
+        box.classList.add("win");
+
+        updateStats();
+
+        // Meddela reward.html att spelaren vann
+        setTimeout(() => {
+            window.parent.postMessage({
+                type: "dragonball-result",
+                winner: "player",
+                score: score
+            }, window.location.origin);
+
+        }, 1200);
 
     } else {
 
         streak = 0;
 
         result.innerHTML = "💀 YOU LOST! 💀";
-        message.innerHTML = "Even Goku can't win every battle. Try again!";
+        message.innerHTML = "No points! Try again, Saiyan!";
         goku.innerHTML = "🐉";
 
-        box.className = "game-box lose";
+        box.classList.add("lose");
+
+        updateStats();
+
+        // Meddela reward.html att spelaren förlorade
+        setTimeout(() => {
+            window.parent.postMessage({
+                type: "dragonball-result",
+                winner: "theo",
+                score: score
+            }, window.location.origin);
+
+        }, 1200);
+
     }
+
+}
+
+function updateStats() {
 
     document.getElementById("wins").innerText = wins;
     document.getElementById("streak").innerText = streak;
     document.getElementById("best").innerText = best;
 
-    setTimeout(() => {
-        buttons.forEach(button => button.disabled = false);
-        playing = true;
-        box.className = "game-box";
-    }, 1000);
 }
 
 function resetGame() {
@@ -302,11 +314,10 @@ function resetGame() {
     wins = 0;
     streak = 0;
     best = 0;
+
     playing = true;
 
-    document.getElementById("wins").innerText = 0;
-    document.getElementById("streak").innerText = 0;
-    document.getElementById("best").innerText = 0;
+    updateStats();
 
     document.getElementById("result").innerHTML =
         "Choose a side to begin!";
@@ -320,7 +331,9 @@ function resetGame() {
     document.getElementById("right").disabled = false;
 
     document.getElementById("gameBox").className = "game-box";
+
 }
+
 </script>
 
 </body>
