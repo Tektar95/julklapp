@@ -1460,7 +1460,9 @@ window.addEventListener("message", event => {
    VIDEO 2: DRUNKTHEO
 ========================== */
 
+
 async function finishDragonBall(winner) {
+
     if (!dragonBallActive || gameOver) return;
 
     dragonBallActive = false;
@@ -1470,23 +1472,26 @@ async function finishDragonBall(winner) {
 
     if (winner === "player") {
 
-        // VIDEO 1: THEO SKÅLAR MED DIG
+        // SPELAREN VANN!
 
         setStatus("🍺 DU VANN! THEO SKÅLAR MED DIG!");
 
+        // VIDEO 1
         await playOverlayVideo("beerTheoVideo", 60000);
 
-        // VIDEO 2: THEO DRICKER OCH BLIR FULL
+        if (gameOver) return;
 
+        // VIDEO 2
         setStatus("🍺 THEO DRICKER EN ARBOGA...");
 
         await playOverlayVideo("drunkTheoVideo", 60000);
 
-        // BÅDA VIDEORNA ÄR NU FÄRDIGA.
-        // THEO FÖRLORAR 1 HP OCH BLIR STUNNAD.
+        if (gameOver) return;
 
+        // Theo förlorar 1 HP
         theoLives = Math.max(0, theoLives - 1);
 
+        // Theo blir stunned
         theoStunned = true;
 
         updateLives();
@@ -1502,15 +1507,20 @@ async function finishDragonBall(winner) {
 
     } else {
 
+        // SPELAREN FÖRLORADE
+        // INGENTING HÄNDER MED THEO
+
         setStatus(
-            "THEO VANN DUELLEN. FORTSÄTT – VÄLJ SLÅ ELLER BLOCKA!"
+            "💀 DU FÖRLORADE DUELLEN! INGEN SKADA. FORTSÄTT SLÅSS!"
         );
 
     }
 
     busy = false;
     enableButtons(true);
+
 }
+
 
 /* ==========================
    RÄDDNING
