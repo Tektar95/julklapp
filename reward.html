@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="sv">
 <head>
@@ -167,7 +166,6 @@ p { font-size: 20px; }
     background: #171717;
 }
 
-
 /* SPELET */
 
 #gameScreen {
@@ -177,17 +175,13 @@ p { font-size: 20px; }
     overflow: hidden;
     background: black;
     padding: 0;
-
-    /* NYTT: SIDOLAYOUT */
     display: none;
     flex-direction: row;
     align-items: stretch;
     justify-content: flex-start;
 }
 
-#gameScreen.show {
-    display: flex;
-}
+#gameScreen.show { display: flex; }
 
 #backgroundVideo {
     position: absolute;
@@ -197,8 +191,6 @@ p { font-size: 20px; }
     object-fit: cover;
     z-index: 0;
 }
-
-/* NYTT: SPELFÖRKLARING */
 
 #gameGuide {
     position: relative;
@@ -238,8 +230,6 @@ p { font-size: 20px; }
     font-weight: bold;
     margin-top: 18px;
 }
-
-/* SPELYTAN */
 
 #gameOverlay {
     position: relative;
@@ -444,7 +434,7 @@ p { font-size: 20px; }
     }
 }
 
-/* VIDEOSKÄRMAR */
+/* VIDEOSKÄRMAR - ALLA VIDEOR */
 
 #fullscreenVideo,
 #refillVideo,
@@ -453,12 +443,16 @@ p { font-size: 20px; }
 #winVideo,
 #deathVideo,
 #retryVideo,
-#heroVideo {
+#heroVideo,
+#beerTheoVideo,
+#drunkTheoVideo {
     display: none;
     position: fixed;
     inset: 0;
-    width: 100%;
-    height: 100%;
+    width: 100vw;
+    height: 100vh;
+    width: 100dvw;
+    height: 100dvh;
     object-fit: contain;
     background: black;
     z-index: 3000;
@@ -471,11 +465,14 @@ p { font-size: 20px; }
 #winVideo.show,
 #deathVideo.show,
 #retryVideo.show,
-#heroVideo.show {
+#heroVideo.show,
+#beerTheoVideo.show,
+#drunkTheoVideo.show {
     display: block;
 }
 
-/* FÖRLUSTBILD VID SIDAN AV SPELET */
+/* FÖRLUSTBILD */
+
 #lossImage {
     display: none;
     position: fixed;
@@ -490,10 +487,13 @@ p { font-size: 20px; }
     border-radius: 14px;
     box-shadow: 0 0 25px red;
 }
+
 #lossImage.show { display: block; }
 
 /* DRAGON BALL-DUELL */
+
 #dragonBallModal { z-index: 4500; }
+
 .dragonBallBox {
     width: min(1000px, 100%);
     height: min(85vh, 850px);
@@ -506,6 +506,7 @@ p { font-size: 20px; }
     flex-direction: column;
     gap: 12px;
 }
+
 #dragonBallFrame {
     width: 100%;
     flex: 1;
@@ -514,18 +515,21 @@ p { font-size: 20px; }
     border-radius: 10px;
     background: black;
 }
+
 .dragonBallFallback {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: 10px;
 }
+
 .dragonBallFallback button {
     padding: 10px 14px;
     border-radius: 9px;
     font-weight: bold;
     cursor: pointer;
 }
+
 @media(max-width:850px) {
     #lossImage {
         right: 8px;
@@ -536,6 +540,7 @@ p { font-size: 20px; }
         max-height: 28vh;
         z-index: 4300;
     }
+
     .dragonBallBox { height: 90vh; padding: 10px; }
 }
 
@@ -569,13 +574,9 @@ p { font-size: 20px; }
         margin-bottom: 8px;
     }
 
-    #gameGuide h3 {
-        margin-top: 10px;
-    }
+    #gameGuide h3 { margin-top: 10px; }
 
-    #gameGuide p {
-        font-size: 13px;
-    }
+    #gameGuide p { font-size: 13px; }
 
     #gameOverlay {
         flex: 1 0 550px;
@@ -585,9 +586,7 @@ p { font-size: 20px; }
         padding: 10px;
     }
 
-    #backgroundVideo {
-        position: fixed;
-    }
+    #backgroundVideo { position: fixed; }
 }
 
 @media(max-width:500px) {
@@ -602,6 +601,7 @@ p { font-size: 20px; }
 <audio id="noAudio" src="nejnej.mp4" preload="auto"></audio>
 
 <!-- START -->
+
 <div id="startScreen" class="screen show">
     <h1>🎁 YOUR PRIZE IS HERE! 🎁</h1>
     <p>Click this guy's middle finger!</p>
@@ -616,6 +616,7 @@ p { font-size: 20px; }
 </div>
 
 <!-- ERBJUDANDE -->
+
 <div class="modal" id="offerModal">
     <div class="offerBox">
         <h2>⚠️ ONCE-IN-A-LIFETIME OPPORTUNITY!!!! ⚠️</h2>
@@ -635,6 +636,7 @@ p { font-size: 20px; }
 </div>
 
 <!-- SVÅRIGHET -->
+
 <div class="modal" id="difficultyModal">
     <div class="difficultyBox">
         <h2>☠️ CHOOSE YOUR FATE ☠️</h2>
@@ -663,6 +665,7 @@ p { font-size: 20px; }
 </div>
 
 <!-- SVÅRIGHETSBEKRÄFTELSE -->
+
 <div id="difficultyResult">
     <h2>☠️ DIFFICULTY SELECTED ☠️</h2>
     <p id="selectedDifficulty"></p>
@@ -679,9 +682,9 @@ p { font-size: 20px; }
 </div>
 
 <!-- STRIDSSPELET -->
+
 <div id="gameScreen" class="screen">
 
-    <!-- NYTT: FAST SPELFÖRKLARING -->
     <aside id="gameGuide">
         <h2>⚔️ SÅ SPELAR DU ⚔️</h2>
 
@@ -772,6 +775,7 @@ p { font-size: 20px; }
 </div>
 
 <!-- DANCE PARTY -->
+
 <div class="modal" id="partyModal">
     <div class="partyBox">
         <h2>🕺 DANCE PARTY?! 💃</h2>
@@ -789,29 +793,39 @@ p { font-size: 20px; }
 </div>
 
 <!-- ÖLBURK -->
+
 <img id="beer"
     src="öl.jpg"
     alt="Ölburk"
     onclick="catchBeer()">
 
-<!-- VISAS NÄR SPELAREN FÖRLORAR -->
 <img id="lossImage" src="förlust.jpg" alt="Du förlorade">
 
-<!-- 50/50 DRAGON BALL-DUELL NÄR ÖLEN FÅNGAS -->
+<!-- DRAGON BALL-DUELL -->
+
 <div class="modal" id="dragonBallModal">
     <div class="dragonBallBox">
         <h2 style="color:gold;margin:0">🍺 SKÅL MED THEO! DRAGON BALL-DUELL! 🍺</h2>
         <p style="margin:0">50/50 – vinn duellen för att skada och stunna Theo!</p>
-        <iframe id="dragonBallFrame" src="about:blank" title="Dragon Ball 50/50-spel"></iframe>
+
+        <iframe id="dragonBallFrame"
+            src="about:blank"
+            title="Dragon Ball 50/50-spel">
+        </iframe>
+
         <div class="dragonBallFallback">
             <button onclick="finishDragonBall('player')">Jag vann</button>
             <button onclick="finishDragonBall('theo')">Theo vann</button>
         </div>
-        <button class="close" onclick="finishDragonBall('theo')">Stäng / fortsätt utan vinst</button>
+
+        <button class="close" onclick="finishDragonBall('theo')">
+            Stäng / fortsätt utan vinst
+        </button>
     </div>
 </div>
 
 <!-- GAME OVER -->
+
 <div class="modal" id="gameOverModal">
     <div class="offerBox">
         <h2>☠️ GAME OVER ☠️</h2>
@@ -832,6 +846,7 @@ p { font-size: 20px; }
 </div>
 
 <!-- RÄDDNINGSFRÅGA -->
+
 <div class="modal" id="rescueModal">
     <div class="offerBox">
         <h2>🦸 VILL DU BLI RÄDDAD?</h2>
@@ -848,6 +863,7 @@ p { font-size: 20px; }
 </div>
 
 <!-- NEJ TILL RÄDDNING -->
+
 <div class="modal" id="noRescueModal">
     <div class="offerBox">
         <h2>Okej, tråkmåns... Ha ett kul liv...</h2>
@@ -858,6 +874,7 @@ p { font-size: 20px; }
 </div>
 
 <!-- PRISALTERNATIV -->
+
 <div class="modal" id="prizeModal">
     <div class="prizeBox">
         <h2>🎉 VÄLJ EN AV FÖLJANDE PRISER! 🎉</h2>
@@ -886,6 +903,7 @@ p { font-size: 20px; }
 </div>
 
 <!-- VINSTRESULTAT -->
+
 <div id="result">
     <h2>🎊 DU HAR VUNNIT! 🎊</h2>
     <p id="winner"></p>
@@ -897,6 +915,7 @@ p { font-size: 20px; }
 </div>
 
 <!-- VIDEOS -->
+
 <video id="refillVideo" src="HPrefill.mp4" playsinline></video>
 <video id="partyVideo" src="party.mp4" playsinline></video>
 <video id="winVideo" src="förlust.mp4" playsinline></video>
@@ -904,8 +923,11 @@ p { font-size: 20px; }
 <video id="deathVideo" src="död.mp4" playsinline></video>
 <video id="heroVideo" src="hjälte.mp4" playsinline></video>
 <video id="retryVideo" src="giveup_.mp4" playsinline></video>
-<video id="beerTheoVideo" src="öltheo.mp4" playsinline></video>
-<video id="drunkTheoVideo" src="drunktheo.mp4" playsinline></video>
+
+<!-- THEOS TVÅ ÖLVODEOR - RÄTT ORDNING -->
+
+<video id="beerTheoVideo" src="öltheo.mp4" playsinline preload="auto"></video>
+<video id="drunkTheoVideo" src="drunktheo.mp4" playsinline preload="auto"></video>
 
 <video id="fullscreenVideo" playsinline>
     <source src="nejnej-video.mp4" type="video/mp4">
@@ -953,7 +975,7 @@ const $ = id => document.getElementById(id);
    GEMENSAM VIDEOFUNKTION
 ========================== */
 
-function playVideoSafely(video, timeoutMs = 15000) {
+function playVideoSafely(video, timeoutMs = 60000) {
     return new Promise(resolve => {
         let finished = false;
 
@@ -979,18 +1001,30 @@ function playVideoSafely(video, timeoutMs = 15000) {
     });
 }
 
-async function playOverlayVideo(id, timeout = 20000) {
+/* VISAR VIDEO I HELSKÄRMSSTORLEK */
+
+async function playOverlayVideo(id, timeout = 60000) {
     const video = $(id);
 
     video.pause();
     video.currentTime = 0;
+    video.muted = false;
+
     video.classList.add("show");
 
-    await playVideoSafely(video, timeout);
+    try {
+        await video.play();
 
+        await playVideoSafely(video, timeout);
+
+    } catch (error) {
+        console.error("Kunde inte spela videon:", id, error);
+    }
+
+    video.pause();
+    video.currentTime = 0;
     video.classList.remove("show");
 }
-
 
 /* ==========================
    MENYSYSTEM
@@ -1043,7 +1077,6 @@ function backToDifficulties() {
     $("difficultyModal").classList.add("show");
 }
 
-
 /* ==========================
    STARTA / ÅTERSTÄLL SPELET
 ========================== */
@@ -1087,9 +1120,12 @@ function startGame() {
         "deathVideo",
         "heroVideo",
         "retryVideo",
-        "refillVideo"
+        "refillVideo",
+        "beerTheoVideo",
+        "drunkTheoVideo"
     ].forEach(id => {
         $(id).pause();
+        $(id).currentTime = 0;
         $(id).classList.remove("show");
     });
 
@@ -1112,7 +1148,6 @@ function startGame() {
     busy = false;
     enableButtons(true);
 }
-
 
 /* ==========================
    LIV OCH STATUS
@@ -1145,7 +1180,6 @@ function setStatus(message) {
     $("status").textContent = message;
 }
 
-
 /* ==========================
    THEOS ANIMATIONER
 ========================== */
@@ -1171,7 +1205,6 @@ async function playTheoAnimation(action) {
 
     video.classList.remove("show");
 }
-
 
 /* ==========================
    SPELARENS TUR
@@ -1320,7 +1353,6 @@ async function playerMove(move) {
     }
 }
 
-
 /* ==========================
    DANCE PARTY
 ========================== */
@@ -1359,7 +1391,6 @@ function skipParty() {
 
     enableButtons(true);
 }
-
 
 /* ==========================
    ÖLBURK
@@ -1408,73 +1439,99 @@ async function catchBeer() {
 
     updateLives();
 
-    const video = $("refillVideo");
+    await playOverlayVideo("refillVideo", 20000);
 
-    video.classList.add("show");
-    video.currentTime = 0;
-
-    await playVideoSafely(video, 20000);
-
-    video.classList.remove("show");
-
-    // Ölen ger sin vanliga HP-effekt och följs av en 50/50-duell med Theo.
     openDragonBallDuel();
 }
 
 function openDragonBallDuel() {
     if (gameOver) return;
+
     dragonBallActive = true;
     busy = true;
+
     enableButtons(false);
+
     $("dragonBallFrame").src = "dragonball.html";
     $("dragonBallModal").classList.add("show");
+
     setStatus("🍺 DU SKÅLAR MED THEO – AVGÖR DRAGON BALL-DUELLEN!");
 }
 
-// dragonball.html kan meddela resultat genom:
-// parent.postMessage({ type: "dragonball-result", winner: "player" }, "*")
-// eller winner: "theo". Fallback-knapparna ovan fungerar också.
+/* dragonball.html kan meddela resultat genom:
+   parent.postMessage({ type: "dragonball-result", winner: "player" }, "*")
+   eller winner: "theo".
+*/
+
 window.addEventListener("message", event => {
     if (event.origin !== window.location.origin) return;
     if (!event.data || event.data.type !== "dragonball-result") return;
-    if (event.data.winner === "player" || event.data.winner === "theo") {
+
+    if (
+        event.data.winner === "player" ||
+        event.data.winner === "theo"
+    ) {
         finishDragonBall(event.data.winner);
     }
 });
+
+/* ==========================
+   DRAGON BALL - RESULTAT
+   VIDEO 1: ÖLTHEO
+   VIDEO 2: DRUNKTHEO
+========================== */
 
 async function finishDragonBall(winner) {
     if (!dragonBallActive || gameOver) return;
 
     dragonBallActive = false;
+
     $("dragonBallModal").classList.remove("show");
     $("dragonBallFrame").src = "about:blank";
 
     if (winner === "player") {
-        // Spelarens vinst: Theo skålar först, dricker sedan och blir därefter
-        // av med 1 HP samt stunnad under exakt en spelrunda.
+
+        // VIDEO 1: THEO SKÅLAR MED DIG
+
         setStatus("🍺 DU VANN! THEO SKÅLAR MED DIG!");
-        await playOverlayVideo("beerTheoVideo", 25000);
+
+        await playOverlayVideo("beerTheoVideo", 60000);
+
+        // VIDEO 2: THEO DRICKER OCH BLIR FULL
 
         setStatus("🍺 THEO DRICKER EN ARBOGA...");
-        await playOverlayVideo("drunkTheoVideo", 25000);
+
+        await playOverlayVideo("drunkTheoVideo", 60000);
+
+        // BÅDA VIDEORNA ÄR NU FÄRDIGA.
+        // THEO FÖRLORAR 1 HP OCH BLIR STUNNAD.
 
         theoLives = Math.max(0, theoLives - 1);
+
         theoStunned = true;
+
         updateLives();
-        setStatus("🥴 THEO HAR FÖRLORAT 1 HP OCH ÄR STUNNAD I EN RUNDA!");
+
+        setStatus(
+            "🥴 THEO HAR FÖRLORAT 1 HP OCH ÄR STUNNAD I EN RUNDA!"
+        );
 
         if (theoLives <= 0) {
             await endGame(true);
             return;
         }
+
     } else {
-        setStatus("THEO VANN DUELLEN. FORTSÄTT – VÄLJ SLÅ ELLER BLOCKA!");
+
+        setStatus(
+            "THEO VANN DUELLEN. FORTSÄTT – VÄLJ SLÅ ELLER BLOCKA!"
+        );
+
     }
 
     busy = false;
     enableButtons(true);
 }
-
 
 /* ==========================
    RÄDDNING
@@ -1485,15 +1542,13 @@ async function acceptRescue() {
 
     busy = true;
     gameOver = true;
+
     enableButtons(false);
 
     setStatus("🦸 SUPERHJÄLTEN KOMMER!");
 
-    // Superhjältefilmen spelas.
     await playOverlayVideo("heroVideo", 30000);
 
-    // Återställ spelarens HP.
-    // Theos HP, rundan och övriga matchvariabler behålls.
     playerLives = maxPlayerLives;
     updateLives();
 
@@ -1520,7 +1575,6 @@ function acknowledgeNoRescue() {
     $("gameOverModal").classList.add("show");
 }
 
-
 /* ==========================
    VINST OCH FÖRLUST
 ========================== */
@@ -1545,6 +1599,7 @@ async function endGame(won) {
 
     if (won) {
         $("lossImage").classList.remove("show");
+
         await playOverlayVideo("winVideo", 20000);
 
         $("prizeModal").classList.add("show");
@@ -1553,6 +1608,7 @@ async function endGame(won) {
 
     await playOverlayVideo("deathVideo", 20000);
     await playOverlayVideo("loseVideo", 20000);
+
     $("lossImage").classList.add("show");
 
     const canBeRescued =
@@ -1568,7 +1624,6 @@ async function endGame(won) {
     $("gameOverModal").classList.add("show");
 }
 
-
 /* ==========================
    TRY AGAIN
 ========================== */
@@ -1576,18 +1631,10 @@ async function endGame(won) {
 async function retryGame() {
     $("gameOverModal").classList.remove("show");
 
-    const video = $("retryVideo");
-
-    video.classList.add("show");
-    video.currentTime = 0;
-
-    await playVideoSafely(video, 20000);
-
-    video.classList.remove("show");
+    await playOverlayVideo("retryVideo", 20000);
 
     startGame();
 }
-
 
 /* ==========================
    GIVE UP
@@ -1596,7 +1643,6 @@ async function retryGame() {
 function giveUp() {
     window.location.href = "Start.html";
 }
-
 
 /* ==========================
    PRISSYSTEM
@@ -1645,7 +1691,6 @@ async function choosePrize(prize) {
     launchConfetti();
 }
 
-
 /* ==========================
    TILLBAKA TILL PRISER
 ========================== */
@@ -1656,7 +1701,6 @@ function goBack() {
     $("result").classList.remove("show");
     $("prizeModal").classList.add("show");
 }
-
 
 /* ==========================
    CONFETTI
