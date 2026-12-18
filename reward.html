@@ -512,16 +512,6 @@ p { font-size: 20px; }
 }
 
 @media(max-width:850px) {
-    #lossImage {
-        right: 8px;
-        top: auto;
-        bottom: 8px;
-        transform: none;
-        width: min(30vw, 150px);
-        max-height: 28vh;
-        z-index: 4300;
-    }
-
     .dragonBallBox { height: 90vh; padding: 10px; }
 }
 
@@ -956,27 +946,39 @@ const $ = id => document.getElementById(id);
 
 function playVideoSafely(video, timeoutMs = 60000) {
     return new Promise(resolve => {
-        let finished = false;
+        if (!video) {
+            resolve();
+            return;
+        }
 
+        let finished = false;
         const timeout = setTimeout(finish, timeoutMs);
 
         function finish() {
             if (finished) return;
-
             finished = true;
             clearTimeout(timeout);
 
             video.onended = null;
             video.onerror = null;
+            video.onabort = null;
 
-            video.pause();
+            try { video.pause(); } catch (error) {}
             resolve();
         }
 
         video.onended = finish;
         video.onerror = finish;
+        video.onabort = finish;
 
-        video.play().catch(finish);
+        try {
+            const playPromise = video.play();
+            if (playPromise && typeof playPromise.catch === "function") {
+                playPromise.catch(finish);
+            }
+        } catch (error) {
+            finish();
+        }
     });
 }
 
@@ -985,24 +987,28 @@ function playVideoSafely(video, timeoutMs = 60000) {
 async function playOverlayVideo(id, timeout = 60000) {
     const video = $(id);
 
-    video.pause();
-    video.currentTime = 0;
-    video.muted = false;
-
-    video.classList.add("show");
-
-    try {
-        await video.play();
-
-        await playVideoSafely(video, timeout);
-
-    } catch (error) {
-        console.error("Kunde inte spela videon:", id, error);
+    // En saknad eller trasig videofil ska inte stoppa spelet.
+    if (!video) {
+        console.warn("Videoelementet saknas:", id);
+        return;
     }
 
-    video.pause();
-    video.currentTime = 0;
-    video.classList.remove("show");
+    try {
+        video.pause();
+        video.currentTime = 0;
+        video.muted = false;
+        video.classList.add("show");
+
+        await playVideoSafely(video, timeout);
+    } catch (error) {
+        console.error("Kunde inte spela videon:", id, error);
+    } finally {
+        try {
+            video.pause();
+            video.currentTime = 0;
+        } catch (error) {}
+        video.classList.remove("show");
+    }
 }
 
 /* ==========================
@@ -1087,7 +1093,6 @@ function startGame() {
     beerUsed = false;
     dragonBallActive = false;
 
-    $("lossImage").classList.remove("show");
     $("dragonBallModal").classList.remove("show");
     $("dragonBallFrame").src = "about:blank";
     $("beer").classList.remove("show");
@@ -1172,17 +1177,24 @@ async function playTheoAnimation(action) {
         headbutt: "skalla.mp4"
     };
 
-    video.pause();
-    video.onended = null;
-    video.onerror = null;
+    if (!video || !files[action]) return;
 
-    video.src = files[action];
-    video.classList.add("show");
-    video.currentTime = 0;
+    try {
+        video.pause();
+        video.onended = null;
+        video.onerror = null;
+        video.onabort = null;
 
-    await playVideoSafely(video, 15000);
+        video.src = files[action];
+        video.classList.add("show");
+        video.currentTime = 0;
 
-    video.classList.remove("show");
+        await playVideoSafely(video, 15000);
+    } catch (error) {
+        console.warn("Theos animation kunde inte spelas:", action, error);
+    } finally {
+        video.classList.remove("show");
+    }
 }
 
 /* ==========================
@@ -1323,12 +1335,12 @@ async function playerMove(move) {
 
     } catch (error) {
         console.error("Fel i spelarens tur:", error);
-        setStatus("NÅGOT GICK FEL. VÄLJ IGEN!");
-    }
-
-    if (!gameOver && !partyAvailable && playerLives > 0) {
-        busy = false;
-        enableButtons(true);
+        setStatus("ETT FEL UPPSTOD. FÖRSÖK IGEN!");
+    } finally {
+        if (!gameOver && !partyAvailable && playerLives > 0) {
+            busy = false;
+            enableButtons(true);
+        }
     }
 }
 
@@ -1587,8 +1599,7 @@ async function endGame(won) {
     $("beer").classList.remove("show");
 
     if (won) {
-        $("lossImage").classList.remove("show");
-
+    
         await playOverlayVideo("winVideo", 20000);
 
         $("prizeModal").classList.add("show");
@@ -1598,12 +1609,10 @@ async function endGame(won) {
     await playOverlayVideo("deathVideo", 20000);
     await playOverlayVideo("loseVideo", 20000);
 
-    $("lossImage").classList.add("show");
 
-    const canBeRescued =
-        (difficulty === "INSANE" ||
-         difficulty === "TERRIFYING") &&
-        beerUsed === true;
+    // Hjälteräddningen låses upp när spelaren har fångat ölburken.
+    // Detta gäller alla svårighetsgrader.
+    const canBeRescued = beerUsed === true;
 
     if (canBeRescued) {
         $("rescueModal").classList.add("show");
