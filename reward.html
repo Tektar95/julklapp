@@ -19,6 +19,17 @@ body {
 
 button { font-family: inherit; cursor: pointer; }
 
+/* Spelaren är osynlig men får inte display:none, eftersom YouTube behöver rendera den. */
+#prizeMusicPlayer {
+    position: fixed;
+    width: 200px;
+    height: 200px;
+    left: -10000px;
+    top: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
 h1 {
     font-size: clamp(30px, 6vw, 55px);
     color: #ff3333;
@@ -571,6 +582,9 @@ p { font-size: 20px; }
 
 <audio id="noAudio" src="nejnej.mp4" preload="auto"></audio>
 
+<!-- YouTube-musik som spelas på prisskärmen -->
+<div id="prizeMusicPlayer" aria-hidden="true"></div>
+
 <!-- START -->
 
 <div id="startScreen" class="screen show">
@@ -939,6 +953,67 @@ const livesByDifficulty = {
 
 const $ = id => document.getElementById(id);
 
+// YouTube-musik på skärmen "VÄLJ EN AV FÖLJANDE PRISER".
+let prizePlayer = null;
+let prizeMusicReady = false;
+let prizeMusicRequested = false;
+
+function onYouTubeIframeAPIReady() {
+    prizePlayer = new YT.Player("prizeMusicPlayer", {
+        width: "200",
+        height: "200",
+        videoId: "GGXzlRoNtHU",
+        playerVars: {
+            autoplay: 0,
+            controls: 0,
+            start: 5,
+            loop: 1,
+            playlist: "GGXzlRoNtHU",
+            playsinline: 1,
+            rel: 0
+        },
+        events: {
+            onReady: function(event) {
+                prizeMusicReady = true;
+                event.target.setVolume(100);
+
+                // Om prisskärmen redan har öppnats när YouTube-spelaren blir klar.
+                if (prizeMusicRequested) {
+                    startPrizeMusic();
+                }
+            },
+            onError: function(event) {
+                console.warn("YouTube-musiken kunde inte laddas. Felkod:", event.data);
+            }
+        }
+    });
+}
+
+function startPrizeMusic() {
+    prizeMusicRequested = true;
+
+    if (!prizeMusicReady || !prizePlayer) return;
+
+    try {
+        prizePlayer.seekTo(5, true);
+        prizePlayer.playVideo();
+    } catch (error) {
+        console.warn("YouTube-musiken kunde inte starta:", error);
+    }
+}
+
+function stopPrizeMusic() {
+    prizeMusicRequested = false;
+
+    if (!prizeMusicReady || !prizePlayer) return;
+
+    try {
+        prizePlayer.pauseVideo();
+    } catch (error) {
+        console.warn("YouTube-musiken kunde inte pausas:", error);
+    }
+}
+
 
 /* ==========================
    GEMENSAM VIDEOFUNKTION
@@ -1032,6 +1107,7 @@ function backToOffer() {
 function stopNow() {
     $("offerModal").classList.remove("show");
     $("prizeModal").classList.add("show");
+    startPrizeMusic();
 }
 
 function selectDifficulty(selected) {
@@ -1648,9 +1724,12 @@ function giveUp() {
 
 function closePrizes() {
     $("prizeModal").classList.remove("show");
+    stopPrizeMusic();
 }
 
 async function choosePrize(prize) {
+    stopPrizeMusic();
+
     if (hasReturned) {
         const video = $("fullscreenVideo");
 
@@ -1698,6 +1777,7 @@ function goBack() {
 
     $("result").classList.remove("show");
     $("prizeModal").classList.add("show");
+    startPrizeMusic();
 }
 
 /* ==========================
@@ -1735,6 +1815,9 @@ function launchConfetti() {
 }
 
 </script>
+
+<!-- YouTube IFrame Player API -->
+<script src="https://www.youtube.com/iframe_api"></script>
 
 </body>
 </html>
