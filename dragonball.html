@@ -1,6 +1,5 @@
-
 <!DOCTYPE html>
-<html lang="sv">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -41,32 +40,6 @@ h1 {
     font-size: 90px;
     margin: 15px;
     filter: drop-shadow(0 0 15px orange);
-}
-
-.stats {
-    display: flex;
-    justify-content: space-around;
-    gap: 10px;
-    margin: 25px 0;
-}
-
-.stat {
-    background: #182b50;
-    border: 2px solid #ffae00;
-    border-radius: 12px;
-    padding: 15px 8px;
-    flex: 1;
-}
-
-.stat strong {
-    display: block;
-    font-size: 25px;
-    color: #ffbf30;
-}
-
-.stat span {
-    font-size: 12px;
-    color: #cbdcff;
 }
 
 .game-box {
@@ -127,18 +100,6 @@ h2 {
     font-size: 14px;
 }
 
-.restart {
-    margin-top: 15px;
-    padding: 13px 28px;
-    border: none;
-    border-radius: 30px;
-    background: #ffae00;
-    color: #171717;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
-}
-
 .footer {
     color: #7388af;
     margin-top: 25px;
@@ -160,23 +121,6 @@ h2 {
     <div class="subtitle">🔥 Test your luck, warrior! 🔥</div>
 
     <div class="goku" id="goku">🐉</div>
-
-    <div class="stats">
-        <div class="stat">
-            <strong id="wins">0</strong>
-            <span>WINS</span>
-        </div>
-
-        <div class="stat">
-            <strong id="streak">0</strong>
-            <span>WIN STREAK</span>
-        </div>
-
-        <div class="stat">
-            <strong id="best">0</strong>
-            <span>BEST STREAK</span>
-        </div>
-    </div>
 
     <div class="game-box" id="gameBox">
 
@@ -205,10 +149,6 @@ h2 {
             Your journey starts now, Saiyan.
         </div>
 
-        <button class="restart" onclick="resetGame()">
-            RESTART GAME
-        </button>
-
     </div>
 
     <div class="footer">
@@ -219,9 +159,6 @@ h2 {
 
 <script>
 
-let wins = 0;
-let streak = 0;
-let best = 0;
 let playing = true;
 
 function play(choice) {
@@ -242,20 +179,13 @@ function play(choice) {
     const goku = document.getElementById("goku");
     const box = document.getElementById("gameBox");
 
-    // Slumpmässig vinnande sida
+    // Randomly select the winning side
     const winningSide = Math.random() < 0.5 ? 0 : 1;
 
-    // Spelarens poäng
+    // Player's score
     const score = choice === winningSide ? 1 : 0;
 
     if (score === 1) {
-
-        wins++;
-        streak++;
-
-        if (streak > best) {
-            best = streak;
-        }
 
         result.innerHTML = "🔥 YOU WIN! 🔥";
         message.innerHTML = "GOKU IS PROUD OF YOU!";
@@ -263,9 +193,7 @@ function play(choice) {
 
         box.classList.add("win");
 
-        updateStats();
-
-        // Meddela reward.html att spelaren vann
+        // Notify reward.html that the player won
         setTimeout(() => {
             window.parent.postMessage({
                 type: "dragonball-result",
@@ -277,17 +205,13 @@ function play(choice) {
 
     } else {
 
-        streak = 0;
-
         result.innerHTML = "💀 YOU LOST! 💀";
         message.innerHTML = "No points! Try again, Saiyan!";
         goku.innerHTML = "🐉";
 
         box.classList.add("lose");
 
-        updateStats();
-
-        // Meddela reward.html att spelaren förlorade
+        // Notify reward.html that the player lost
         setTimeout(() => {
             window.parent.postMessage({
                 type: "dragonball-result",
@@ -298,39 +222,6 @@ function play(choice) {
         }, 1200);
 
     }
-
-}
-
-function updateStats() {
-
-    document.getElementById("wins").innerText = wins;
-    document.getElementById("streak").innerText = streak;
-    document.getElementById("best").innerText = best;
-
-}
-
-function resetGame() {
-
-    wins = 0;
-    streak = 0;
-    best = 0;
-
-    playing = true;
-
-    updateStats();
-
-    document.getElementById("result").innerHTML =
-        "Choose a side to begin!";
-
-    document.getElementById("message").innerHTML =
-        "Your journey starts now, Saiyan.";
-
-    document.getElementById("goku").innerHTML = "🐉";
-
-    document.getElementById("left").disabled = false;
-    document.getElementById("right").disabled = false;
-
-    document.getElementById("gameBox").className = "game-box";
 
 }
 
