@@ -1679,6 +1679,7 @@ async function endGame(won) {
         await playOverlayVideo("winVideo", 20000);
 
         $("prizeModal").classList.add("show");
+        startPrizeMusic();
         return;
     }
 
