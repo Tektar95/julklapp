@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="sv">
 <head>
@@ -19,7 +20,6 @@ body {
 
 button { font-family: inherit; cursor: pointer; }
 
-/* Spelaren är osynlig men får inte display:none, eftersom YouTube behöver rendera den. */
 #prizeMusicPlayer {
     position: fixed;
     width: 200px;
@@ -405,6 +405,25 @@ p { font-size: 20px; }
 .service { background: #174b88; }
 .airfryer { background: #a64b0b; }
 
+/* MUSIKKNAPP */
+
+.musicButton {
+    display: block;
+    width: 100%;
+    padding: 15px;
+    margin: 12px 0;
+    border: 2px solid gold;
+    border-radius: 12px;
+    background: #252000;
+    color: gold;
+    font-size: 19px;
+    font-weight: bold;
+}
+
+.musicButton:hover {
+    background: #514400;
+}
+
 /* RESULTAT */
 
 #result {
@@ -445,7 +464,7 @@ p { font-size: 20px; }
     }
 }
 
-/* VIDEOSKÄRMAR - ALLA VIDEOR */
+/* VIDEOSKÄRMAR */
 
 #fullscreenVideo,
 #refillVideo,
@@ -582,7 +601,8 @@ p { font-size: 20px; }
 
 <audio id="noAudio" src="nejnej.mp4" preload="auto"></audio>
 
-<!-- YouTube-musik som spelas på prisskärmen -->
+<!-- YOUTUBE-MUSIK -->
+
 <div id="prizeMusicPlayer" aria-hidden="true"></div>
 
 <!-- START -->
@@ -862,6 +882,14 @@ p { font-size: 20px; }
     <div class="prizeBox">
         <h2>🎉 VÄLJ EN AV FÖLJANDE PRISER! 🎉</h2>
 
+        <p id="musicStatus">🎵 Förbereder pris-musiken...</p>
+
+        <button id="musicStartButton"
+            class="musicButton"
+            onclick="startPrizeMusicFromClick()">
+            ▶ STARTA / ÅTERSTARTA MUSIKEN
+        </button>
+
         <button class="prize money"
             onclick="choosePrize('💰💵 PENGAR 💵💰')">
             💸💰 1. PENGAR 💰💸
@@ -907,8 +935,6 @@ p { font-size: 20px; }
 <video id="heroVideo" src="hjälte.mp4" playsinline></video>
 <video id="retryVideo" src="giveup_.mp4" playsinline></video>
 
-<!-- THEOS TVÅ ÖLVODEOR - RÄTT ORDNING -->
-
 <video id="beerTheoVideo" src="öltheo.mp4" playsinline preload="auto"></video>
 <video id="drunkTheoVideo" src="drunktheo.mp4" playsinline preload="auto"></video>
 
@@ -953,16 +979,34 @@ const livesByDifficulty = {
 
 const $ = id => document.getElementById(id);
 
-// YouTube-musik på skärmen "VÄLJ EN AV FÖLJANDE PRISER".
+
+/* ==========================
+   YOUTUBE-MUSIKSYSTEM
+========================== */
+
 let prizePlayer = null;
+
 let prizeMusicReady = false;
 let prizeMusicRequested = false;
 
+let prizeMusicPriming = false;
+let prizeMusicPrimed = false;
+let prizeMusicPrimeRequested = false;
+
+let prizeMusicTimeout = null;
+
+
+/* SKAPA YOUTUBE-SPELAREN */
+
 function onYouTubeIframeAPIReady() {
+
     prizePlayer = new YT.Player("prizeMusicPlayer", {
+
         width: "200",
         height: "200",
+
         videoId: "GGXzlRoNtHU",
+
         playerVars: {
             autoplay: 0,
             controls: 0,
@@ -972,45 +1016,255 @@ function onYouTubeIframeAPIReady() {
             playsinline: 1,
             rel: 0
         },
+
         events: {
+
             onReady: function(event) {
+
                 prizeMusicReady = true;
+
                 event.target.setVolume(100);
 
-                // Om prisskärmen redan har öppnats när YouTube-spelaren blir klar.
+                console.log("YouTube-musiken är redo.");
+
+                // Om spelet redan har startat förbereds musiken nu.
+                if (prizeMusicPrimeRequested) {
+                    primePrizeMusic();
+                }
+
+                // Om prisskärmen redan har öppnats.
                 if (prizeMusicRequested) {
                     startPrizeMusic();
                 }
             },
+
+            onStateChange: function(event) {
+
+                // YouTube har börjat spela den tysta förberedelsen.
+                if (
+                    prizeMusicPriming &&
+                    event.data === YT.PlayerState.PLAYING
+                ) {
+
+                    prizeMusicPriming = false;
+                    prizeMusicPrimed = true;
+
+                    console.log("YouTube-musiken har förberetts.");
+
+                    // Pausa efter förberedelsen.
+                    event.target.pauseVideo();
+                }
+
+                // Musiken har börjat spela på prisskärmen.
+                if (
+                    prizeMusicRequested &&
+                    event.data === YT.PlayerState.PLAYING
+                ) {
+
+                    $("musicStatus").textContent =
+                        "🎵 MUSIKEN SPELAS! 🎵";
+                }
+
+                if (
+                    event.data === YT.PlayerState.PAUSED &&
+                    prizeMusicRequested
+                ) {
+
+                    $("musicStatus").textContent =
+                        "🎵 Tryck på knappen om musiken inte hörs.";
+                }
+            },
+
             onError: function(event) {
-                console.warn("YouTube-musiken kunde inte laddas. Felkod:", event.data);
+
+                console.warn(
+                    "YouTube-musiken kunde inte laddas. Felkod:",
+                    event.data
+                );
+
+                $("musicStatus").textContent =
+                    "Musiken kunde inte laddas. Kontrollera internetanslutningen.";
             }
         }
     });
 }
 
-function startPrizeMusic() {
-    prizeMusicRequested = true;
 
-    if (!prizeMusicReady || !prizePlayer) return;
+/*
+   FÖRBERED MUSIKEN NÄR SPELET STARTAR.
+
+   Försöker starta YouTube-spelaren ljudlöst
+   under användarens klick på FIGHT THEO.
+
+   Detta ger webbläsaren möjlighet att godkänna
+   uppspelningen innan prisskärmen visas.
+*/
+
+function primePrizeMusic() {
+
+    prizeMusicPrimeRequested = true;
+
+    if (
+        !prizeMusicReady ||
+        !prizePlayer ||
+        prizeMusicPrimed ||
+        prizeMusicPriming
+    ) {
+        return;
+    }
 
     try {
+
+        prizeMusicPriming = true;
+
+        prizePlayer.mute();
         prizePlayer.seekTo(5, true);
         prizePlayer.playVideo();
+
     } catch (error) {
-        console.warn("YouTube-musiken kunde inte starta:", error);
+
+        prizeMusicPriming = false;
+
+        console.warn(
+            "Kunde inte förbereda YouTube-musiken:",
+            error
+        );
     }
 }
 
+
+/*
+   STARTA MUSIKEN AUTOMATISKT.
+
+   Anropas när prisskärmen öppnas.
+*/
+
+function startPrizeMusic() {
+
+    prizeMusicRequested = true;
+
+    if (!prizeMusicReady || !prizePlayer) {
+
+        $("musicStatus").textContent =
+            "🎵 Musiken laddas. Tryck på knappen om den inte startar.";
+
+        return;
+    }
+
+    try {
+
+        prizePlayer.unMute();
+        prizePlayer.setVolume(100);
+
+        prizePlayer.seekTo(5, true);
+        prizePlayer.playVideo();
+
+        $("musicStatus").textContent =
+            "🎵 Försöker starta musiken...";
+
+        /*
+           Webbläsaren kan blockera ljudstarten.
+           Reservknappen finns därför kvar.
+        */
+
+        if (prizeMusicTimeout) {
+            clearTimeout(prizeMusicTimeout);
+        }
+
+        prizeMusicTimeout = setTimeout(() => {
+
+            if (prizeMusicRequested) {
+
+                $("musicStatus").textContent =
+                    "🎵 Om musiken inte hörs, tryck på knappen ovan.";
+
+            }
+
+        }, 3000);
+
+    } catch (error) {
+
+        console.warn(
+            "YouTube-musiken kunde inte starta:",
+            error
+        );
+
+        $("musicStatus").textContent =
+            "Tryck på knappen för att starta musiken.";
+    }
+}
+
+
+/*
+   MANUELL START AV MUSIKEN.
+
+   Denna funktion körs direkt när besökaren
+   trycker på musikknappen.
+
+   Det ger webbläsaren en ny användarinteraktion
+   och är därför den säkraste reservlösningen.
+*/
+
+function startPrizeMusicFromClick() {
+
+    prizeMusicRequested = true;
+
+    if (!prizeMusicReady || !prizePlayer) {
+
+        $("musicStatus").textContent =
+            "YouTube-spelaren laddas fortfarande. Försök igen om en stund.";
+
+        return;
+    }
+
+    try {
+
+        prizePlayer.unMute();
+        prizePlayer.setVolume(100);
+
+        prizePlayer.seekTo(5, true);
+        prizePlayer.playVideo();
+
+        $("musicStatus").textContent =
+            "🎵 MUSIKEN STARTAR! 🎵";
+
+    } catch (error) {
+
+        console.warn(
+            "Manuell musikstart misslyckades:",
+            error
+        );
+
+        $("musicStatus").textContent =
+            "Kunde inte starta musiken. Försök igen.";
+    }
+}
+
+
+/* STOPPA MUSIKEN */
+
 function stopPrizeMusic() {
+
     prizeMusicRequested = false;
+
+    if (prizeMusicTimeout) {
+        clearTimeout(prizeMusicTimeout);
+        prizeMusicTimeout = null;
+    }
 
     if (!prizeMusicReady || !prizePlayer) return;
 
     try {
+
         prizePlayer.pauseVideo();
+        prizePlayer.mute();
+
     } catch (error) {
-        console.warn("YouTube-musiken kunde inte pausas:", error);
+
+        console.warn(
+            "YouTube-musiken kunde inte pausas:",
+            error
+        );
     }
 }
 
@@ -1020,25 +1274,34 @@ function stopPrizeMusic() {
 ========================== */
 
 function playVideoSafely(video, timeoutMs = 60000) {
+
     return new Promise(resolve => {
+
         if (!video) {
             resolve();
             return;
         }
 
         let finished = false;
+
         const timeout = setTimeout(finish, timeoutMs);
 
         function finish() {
+
             if (finished) return;
+
             finished = true;
+
             clearTimeout(timeout);
 
             video.onended = null;
             video.onerror = null;
             video.onabort = null;
 
-            try { video.pause(); } catch (error) {}
+            try {
+                video.pause();
+            } catch (error) {}
+
             resolve();
         }
 
@@ -1047,86 +1310,127 @@ function playVideoSafely(video, timeoutMs = 60000) {
         video.onabort = finish;
 
         try {
+
             const playPromise = video.play();
-            if (playPromise && typeof playPromise.catch === "function") {
+
+            if (
+                playPromise &&
+                typeof playPromise.catch === "function"
+            ) {
+
                 playPromise.catch(finish);
             }
+
         } catch (error) {
+
             finish();
         }
     });
 }
 
+
 /* VISAR VIDEO I HELSKÄRMSSTORLEK */
 
 async function playOverlayVideo(id, timeout = 60000) {
+
     const video = $(id);
 
-    // En saknad eller trasig videofil ska inte stoppa spelet.
     if (!video) {
+
         console.warn("Videoelementet saknas:", id);
+
         return;
     }
 
     try {
+
         video.pause();
         video.currentTime = 0;
         video.muted = false;
+
         video.classList.add("show");
 
         await playVideoSafely(video, timeout);
+
     } catch (error) {
-        console.error("Kunde inte spela videon:", id, error);
+
+        console.error(
+            "Kunde inte spela videon:",
+            id,
+            error
+        );
+
     } finally {
+
         try {
+
             video.pause();
             video.currentTime = 0;
+
         } catch (error) {}
+
         video.classList.remove("show");
     }
 }
+
 
 /* ==========================
    MENYSYSTEM
 ========================== */
 
 function openOffer() {
+
     $("offerModal").classList.add("show");
 }
 
 function openDifficulties() {
+
     $("offerModal").classList.remove("show");
+
     $("difficultyModal").classList.add("show");
 }
 
 function backToOffer() {
+
     $("difficultyModal").classList.remove("show");
+
     $("offerModal").classList.add("show");
 }
 
 function stopNow() {
+
     $("offerModal").classList.remove("show");
+
     $("prizeModal").classList.add("show");
+
     startPrizeMusic();
 }
 
 function selectDifficulty(selected) {
+
     difficulty = selected;
 
     $("difficultyModal").classList.remove("show");
 
     playerLives = livesByDifficulty[selected];
+
     maxPlayerLives = playerLives;
 
     const colors = {
+
         HARD: ["#8b0000","0 0 15px red"],
         INSANE: ["#1677ff","0 0 15px blue"],
         TERRIFYING: ["#d900ff","0 0 15px cyan"]
+
     };
 
     $("selectedDifficulty").textContent = selected;
-    $("selectedDifficulty").style.color = colors[selected][0];
-    $("selectedDifficulty").style.textShadow = colors[selected][1];
+
+    $("selectedDifficulty").style.color =
+        colors[selected][0];
+
+    $("selectedDifficulty").style.textShadow =
+        colors[selected][1];
 
     updateLives();
 
@@ -1134,15 +1438,27 @@ function selectDifficulty(selected) {
 }
 
 function backToDifficulties() {
+
     $("difficultyResult").classList.remove("show");
+
     $("difficultyModal").classList.add("show");
 }
+
 
 /* ==========================
    STARTA / ÅTERSTÄLL SPELET
 ========================== */
 
 function startGame() {
+
+    /*
+       VIKTIGT:
+       Förbered YouTube-musiken direkt när användaren
+       trycker på FIGHT THEO.
+    */
+
+    primePrizeMusic();
+
     $("difficultyResult").classList.remove("show");
     $("gameOverModal").classList.remove("show");
     $("rescueModal").classList.remove("show");
@@ -1184,12 +1500,16 @@ function startGame() {
         "beerTheoVideo",
         "drunkTheoVideo"
     ].forEach(id => {
+
         $(id).pause();
+
         $(id).currentTime = 0;
+
         $(id).classList.remove("show");
     });
 
     $("animationVideo").pause();
+
     $("animationVideo").classList.remove("show");
 
     $("partyModal").classList.remove("show");
@@ -1198,22 +1518,29 @@ function startGame() {
 
     updateLives();
 
-    $("status").textContent = "THEO STÅR FRAMFÖR DIG. VÄLJ!";
+    $("status").textContent =
+        "THEO STÅR FRAMFÖR DIG. VÄLJ!";
+
     $("roundInfo").textContent = "ROUND 1";
 
     const bg = $("backgroundVideo");
+
     bg.currentTime = 0;
+
     bg.play().catch(() => {});
 
     busy = false;
+
     enableButtons(true);
 }
+
 
 /* ==========================
    LIV OCH STATUS
 ========================== */
 
 function updateLives() {
+
     $("playerLives").textContent =
         playerLives + " / " + maxPlayerLives;
 
@@ -1232,52 +1559,73 @@ function updateLives() {
 }
 
 function enableButtons(enabled) {
+
     $("attackButton").disabled = !enabled;
+
     $("blockButton").disabled = !enabled;
 }
 
 function setStatus(message) {
+
     $("status").textContent = message;
 }
+
 
 /* ==========================
    THEOS ANIMATIONER
 ========================== */
 
 async function playTheoAnimation(action) {
+
     const video = $("animationVideo");
 
     const files = {
+
         block: "block.mp4",
         attack: "slag.mp4",
         headbutt: "skalla.mp4"
+
     };
 
     if (!video || !files[action]) return;
 
     try {
+
         video.pause();
+
         video.onended = null;
         video.onerror = null;
         video.onabort = null;
 
         video.src = files[action];
+
         video.classList.add("show");
+
         video.currentTime = 0;
 
         await playVideoSafely(video, 15000);
+
     } catch (error) {
-        console.warn("Theos animation kunde inte spelas:", action, error);
+
+        console.warn(
+            "Theos animation kunde inte spelas:",
+            action,
+            error
+        );
+
     } finally {
+
         video.classList.remove("show");
     }
 }
+
 
 /* ==========================
    SPELARENS TUR
 ========================== */
 
 async function playerMove(move) {
+
     if (
         busy ||
         gameOver ||
@@ -1286,16 +1634,27 @@ async function playerMove(move) {
     ) return;
 
     busy = true;
+
     enableButtons(false);
 
     try {
+
         let theoMove;
 
         if (theoStunned) {
+
             theoMove = "stunned";
+
         } else {
-            const choices = ["block", "attack", "headbutt"];
-            theoMove = choices[Math.floor(Math.random() * choices.length)];
+
+            const choices = [
+                "block",
+                "attack",
+                "headbutt"
+            ];
+
+            theoMove =
+                choices[Math.floor(Math.random() * choices.length)];
         }
 
         let playerDamage = 0;
@@ -1303,76 +1662,120 @@ async function playerMove(move) {
         let message = "";
 
         if (theoMove === "stunned") {
+
             if (move === "attack") {
+
                 theoDamage = 1;
-                message = "💥 DU TRÄFFAR DEN STUNNADE THEO!";
+
+                message =
+                    "💥 DU TRÄFFAR DEN STUNNADE THEO!";
+
             } else {
-                message = "THEO ÄR STUNNAD. DU BLOCKAR.";
+
+                message =
+                    "THEO ÄR STUNNAD. DU BLOCKAR.";
             }
 
             theoStunned = false;
         }
 
         else if (theoMove === "block") {
+
             await playTheoAnimation("block");
 
             blockStreak = 0;
 
             if (move === "attack") {
-                message = "🛡️ THEO BLOCKAR DITT SLAG!";
+
+                message =
+                    "🛡️ THEO BLOCKAR DITT SLAG!";
+
             } else {
-                message = "THEO BLOCKAR. DU BLOCKAR. INGEN SKADAS.";
+
+                message =
+                    "THEO BLOCKAR. DU BLOCKAR. INGEN SKADAS.";
             }
         }
 
         else if (theoMove === "attack") {
+
             await playTheoAnimation("attack");
 
             if (move === "attack") {
+
                 playerDamage = 1;
                 theoDamage = 1;
 
-                message = "💥 BÅDA SLÅR! BÅDA FÖRLORAR ETT LIV!";
+                message =
+                    "💥 BÅDA SLÅR! BÅDA FÖRLORAR ETT LIV!";
 
                 blockStreak = 0;
+
             } else {
-                message = "🛡️ DU BLOCKERAR THEOS SLAG!";
+
+                message =
+                    "🛡️ DU BLOCKERAR THEOS SLAG!";
 
                 blockStreak++;
 
-                if (blockStreak >= 3 && !partyAvailable) {
+                if (
+                    blockStreak >= 3 &&
+                    !partyAvailable
+                ) {
+
                     partyAvailable = true;
                 }
             }
         }
 
         else if (theoMove === "headbutt") {
+
             await playTheoAnimation("headbutt");
 
             if (move === "attack") {
+
                 theoDamage = 1;
-                message = "👊 DITT SLAG AVBRYTER THEOS SKALLNING!";
+
+                message =
+                    "👊 DITT SLAG AVBRYTER THEOS SKALLNING!";
+
             } else {
+
                 playerDamage = 2;
-                message = "💀 THEO SKALLAR DIG! DU FÖRLORAR TVÅ LIV!";
+
+                message =
+                    "💀 THEO SKALLAR DIG! DU FÖRLORAR TVÅ LIV!";
             }
 
             blockStreak = 0;
         }
 
-        playerLives = Math.max(0, playerLives - playerDamage);
-        theoLives = Math.max(0, theoLives - theoDamage);
+        playerLives = Math.max(
+            0,
+            playerLives - playerDamage
+        );
+
+        theoLives = Math.max(
+            0,
+            theoLives - theoDamage
+        );
 
         if (theoDamage > 0) {
+
             theoDamageStreak++;
+
         } else {
+
             theoDamageStreak = 0;
         }
 
         updateLives();
+
         setStatus(message);
 
-        $("roundInfo").textContent = "ROUND " + round;
+        $("roundInfo").textContent =
+            "ROUND " + round;
+
         round++;
 
         if (
@@ -1381,59 +1784,87 @@ async function playerMove(move) {
             !beerUsed &&
             !beerAvailable
         ) {
+
             spawnBeer();
         }
 
         if (playerLives <= 0) {
+
             await endGame(false);
+
             return;
         }
 
         if (theoLives <= 0) {
+
             await endGame(true);
+
             return;
         }
 
         if (partyAvailable) {
+
             busy = false;
+
             $("partyModal").classList.add("show");
+
             return;
         }
 
         if (
-            (difficulty === "HARD" || difficulty === "INSANE") &&
+            (difficulty === "HARD" ||
+             difficulty === "INSANE") &&
             playerLives === 1 &&
             !beerUsed &&
             !beerAvailable
         ) {
+
             spawnBeer();
         }
 
     } catch (error) {
-        console.error("Fel i spelarens tur:", error);
+
+        console.error(
+            "Fel i spelarens tur:",
+            error
+        );
+
         setStatus("ETT FEL UPPSTOD. FÖRSÖK IGEN!");
+
     } finally {
-        if (!gameOver && !partyAvailable && playerLives > 0) {
+
+        if (
+            !gameOver &&
+            !partyAvailable &&
+            playerLives > 0
+        ) {
+
             busy = false;
+
             enableButtons(true);
         }
     }
 }
+
 
 /* ==========================
    DANCE PARTY
 ========================== */
 
 async function startParty() {
+
     $("partyModal").classList.remove("show");
 
     partyAvailable = false;
+
     busy = true;
 
     enableButtons(false);
 
     const video = $("partyVideo");
+
     video.classList.add("show");
+
     video.currentTime = 0;
 
     await playVideoSafely(video, 20000);
@@ -1442,112 +1873,159 @@ async function startParty() {
 
     theoStunned = true;
 
-    setStatus("💃 THEO ÄR STUNNAD! SLÅ HONOM NU! 💃");
+    setStatus(
+        "💃 THEO ÄR STUNNAD! SLÅ HONOM NU! 💃"
+    );
 
     busy = false;
+
     enableButtons(true);
 }
 
 function skipParty() {
+
     $("partyModal").classList.remove("show");
 
     partyAvailable = false;
+
     busy = false;
 
-    setStatus("PARTYT SKIPPADES. FORTSÄTT SLÅSS!");
+    setStatus(
+        "PARTYT SKIPPADES. FORTSÄTT SLÅSS!"
+    );
 
     enableButtons(true);
 }
+
 
 /* ==========================
    ÖLBURK
 ========================== */
 
 function spawnBeer() {
+
     beerAvailable = true;
 
     const beer = $("beer");
 
     beer.style.animation = "none";
+
     beer.offsetHeight;
-    beer.style.animation = "beerFall 5s linear forwards";
+
+    beer.style.animation =
+        "beerFall 5s linear forwards";
 
     beer.classList.add("show");
 
     beer.onanimationend = () => {
+
         if (beerAvailable) {
+
             beerAvailable = false;
+
             beer.classList.remove("show");
         }
     };
 }
 
 async function catchBeer() {
-    if (!beerAvailable || beerUsed || gameOver || busy) return;
+
+    if (
+        !beerAvailable ||
+        beerUsed ||
+        gameOver ||
+        busy
+    ) return;
 
     beerAvailable = false;
+
     beerUsed = true;
 
     $("beer").classList.remove("show");
 
     busy = true;
+
     enableButtons(false);
 
     if (difficulty === "TERRIFYING") {
+
         playerLives = 2;
+
         maxPlayerLives = 2;
 
-        setStatus("🍺 EXTRA LIV! DU HAR NU 2 LIV!");
+        setStatus(
+            "🍺 EXTRA LIV! DU HAR NU 2 LIV!"
+        );
+
     } else {
+
         playerLives = maxPlayerLives;
 
-        setStatus("🍺 FULL HP! DU ÄR HELT ÅTERSTÄLLD!");
+        setStatus(
+            "🍺 FULL HP! DU ÄR HELT ÅTERSTÄLLD!"
+        );
     }
 
     updateLives();
 
-    await playOverlayVideo("refillVideo", 20000);
+    await playOverlayVideo(
+        "refillVideo",
+        20000
+    );
 
     openDragonBallDuel();
 }
 
 function openDragonBallDuel() {
+
     if (gameOver) return;
 
     dragonBallActive = true;
+
     busy = true;
 
     enableButtons(false);
 
-    $("dragonBallFrame").src = "dragonball.html";
+    $("dragonBallFrame").src =
+        "dragonball.html";
+
     $("dragonBallModal").classList.add("show");
 
-    setStatus("🍺 DU SKÅLAR MED THEO – AVGÖR DRAGON BALL-DUELLEN!");
+    setStatus(
+        "🍺 DU SKÅLAR MED THEO – AVGÖR DRAGON BALL-DUELLEN!"
+    );
 }
 
+
 /* dragonball.html kan meddela resultat genom:
-   parent.postMessage({ type: "dragonball-result", winner: "player" }, "*")
-   eller winner: "theo".
+   parent.postMessage({
+       type: "dragonball-result",
+       winner: "player"
+   }, "*")
 */
 
 window.addEventListener("message", event => {
+
     if (event.origin !== window.location.origin) return;
-    if (!event.data || event.data.type !== "dragonball-result") return;
+
+    if (
+        !event.data ||
+        event.data.type !== "dragonball-result"
+    ) return;
 
     if (
         event.data.winner === "player" ||
         event.data.winner === "theo"
     ) {
+
         finishDragonBall(event.data.winner);
     }
 });
 
+
 /* ==========================
    DRAGON BALL - RESULTAT
-   VIDEO 1: ÖLTHEO
-   VIDEO 2: DRUNKTHEO
 ========================== */
-
 
 async function finishDragonBall(winner) {
 
@@ -1556,30 +2034,38 @@ async function finishDragonBall(winner) {
     dragonBallActive = false;
 
     $("dragonBallModal").classList.remove("show");
+
     $("dragonBallFrame").src = "about:blank";
 
     if (winner === "player") {
 
-        // SPELAREN VANN!
+        setStatus(
+            "🍺 DU VANN! THEO SKÅLAR MED DIG!"
+        );
 
-        setStatus("🍺 DU VANN! THEO SKÅLAR MED DIG!");
-
-        // VIDEO 1
-        await playOverlayVideo("beerTheoVideo", 60000);
-
-        if (gameOver) return;
-
-        // VIDEO 2
-        setStatus("🍺 THEO DRICKER EN ARBOGA...");
-
-        await playOverlayVideo("drunkTheoVideo", 60000);
+        await playOverlayVideo(
+            "beerTheoVideo",
+            60000
+        );
 
         if (gameOver) return;
 
-        // Theo förlorar 1 HP
-        theoLives = Math.max(0, theoLives - 1);
+        setStatus(
+            "🍺 THEO DRICKER EN ARBOGA..."
+        );
 
-        // Theo blir stunned
+        await playOverlayVideo(
+            "drunkTheoVideo",
+            60000
+        );
+
+        if (gameOver) return;
+
+        theoLives = Math.max(
+            0,
+            theoLives - 1
+        );
+
         theoStunned = true;
 
         updateLives();
@@ -1589,24 +2075,22 @@ async function finishDragonBall(winner) {
         );
 
         if (theoLives <= 0) {
+
             await endGame(true);
+
             return;
         }
 
     } else {
 
-        // SPELAREN FÖRLORADE
-        // INGENTING HÄNDER MED THEO
-
         setStatus(
             "💀 DU FÖRLORADE DUELLEN! INGEN SKADA. FORTSÄTT SLÅSS!"
         );
-
     }
 
     busy = false;
-    enableButtons(true);
 
+    enableButtons(true);
 }
 
 
@@ -1615,51 +2099,68 @@ async function finishDragonBall(winner) {
 ========================== */
 
 async function acceptRescue() {
+
     $("rescueModal").classList.remove("show");
 
     busy = true;
+
     gameOver = true;
 
     enableButtons(false);
 
     setStatus("🦸 SUPERHJÄLTEN KOMMER!");
 
-    await playOverlayVideo("heroVideo", 30000);
+    await playOverlayVideo(
+        "heroVideo",
+        30000
+    );
 
     playerLives = maxPlayerLives;
+
     updateLives();
 
     gameOver = false;
+
     busy = false;
 
     $("gameScreen").classList.add("show");
 
     const bg = $("backgroundVideo");
+
     bg.play().catch(() => {});
 
-    setStatus("🦸 DU ÄR RÄDDAD! FORTSÄTT SLÅSS MOT THEO!");
+    setStatus(
+        "🦸 DU ÄR RÄDDAD! FORTSÄTT SLÅSS MOT THEO!"
+    );
 
     enableButtons(true);
 }
 
 function declineRescue() {
+
     $("rescueModal").classList.remove("show");
+
     $("noRescueModal").classList.add("show");
 }
 
 function acknowledgeNoRescue() {
+
     $("noRescueModal").classList.remove("show");
+
     $("gameOverModal").classList.add("show");
 }
+
 
 /* ==========================
    VINST OCH FÖRLUST
 ========================== */
 
 async function endGame(won) {
+
     if (gameOver) return;
 
     gameOver = true;
+
     busy = true;
 
     enableButtons(false);
@@ -1669,93 +2170,133 @@ async function endGame(won) {
     $("backgroundVideo").pause();
 
     $("animationVideo").pause();
+
     $("animationVideo").classList.remove("show");
 
     $("partyModal").classList.remove("show");
+
     $("beer").classList.remove("show");
 
     if (won) {
-    
-        await playOverlayVideo("winVideo", 20000);
 
+        // Vinstvideon spelas färdigt först.
+        await playOverlayVideo(
+            "winVideo",
+            20000
+        );
+
+        // Därefter öppnas prisskärmen.
         $("prizeModal").classList.add("show");
+
+        // Starta YouTube-musiken.
         startPrizeMusic();
+
         return;
     }
 
-    await playOverlayVideo("deathVideo", 20000);
-    await playOverlayVideo("loseVideo", 20000);
+    await playOverlayVideo(
+        "deathVideo",
+        20000
+    );
 
+    await playOverlayVideo(
+        "loseVideo",
+        20000
+    );
 
-    // Hjälteräddningen låses upp när spelaren har fångat ölburken.
-    // Detta gäller alla svårighetsgrader.
-    const canBeRescued = beerUsed === true;
+    const canBeRescued =
+        beerUsed === true;
 
     if (canBeRescued) {
+
         $("rescueModal").classList.add("show");
+
         return;
     }
 
     $("gameOverModal").classList.add("show");
 }
 
+
 /* ==========================
    TRY AGAIN
 ========================== */
 
 async function retryGame() {
+
     $("gameOverModal").classList.remove("show");
 
-    await playOverlayVideo("retryVideo", 20000);
+    await playOverlayVideo(
+        "retryVideo",
+        20000
+    );
 
     startGame();
 }
+
 
 /* ==========================
    GIVE UP
 ========================== */
 
 function giveUp() {
+
     window.location.href = "Start.html";
 }
+
 
 /* ==========================
    PRISSYSTEM
 ========================== */
 
 function closePrizes() {
+
     $("prizeModal").classList.remove("show");
+
     stopPrizeMusic();
 }
 
 async function choosePrize(prize) {
+
     stopPrizeMusic();
 
     if (hasReturned) {
+
         const video = $("fullscreenVideo");
 
         $("prizeModal").classList.remove("show");
+
         $("result").classList.remove("show");
 
         const audio = $("noAudio");
 
         audio.pause();
+
         audio.currentTime = 0;
 
         video.classList.add("show");
+
         video.currentTime = 0;
 
         try {
+
             await video.play();
 
             if (video.requestFullscreen) {
+
                 await video.requestFullscreen();
+
             } else if (video.webkitEnterFullscreen) {
+
                 video.webkitEnterFullscreen();
             }
 
         } catch (error) {
-            console.log("Videon kunde inte starta:", error);
+
+            console.log(
+                "Videon kunde inte starta:",
+                error
+            );
         }
 
         return;
@@ -1764,28 +2305,35 @@ async function choosePrize(prize) {
     $("prizeModal").classList.remove("show");
 
     $("winner").textContent = prize;
+
     $("result").classList.add("show");
 
     launchConfetti();
 }
+
 
 /* ==========================
    TILLBAKA TILL PRISER
 ========================== */
 
 function goBack() {
+
     hasReturned = true;
 
     $("result").classList.remove("show");
+
     $("prizeModal").classList.add("show");
+
     startPrizeMusic();
 }
+
 
 /* ==========================
    CONFETTI
 ========================== */
 
 function launchConfetti() {
+
     const emojis = [
         "🎉",
         "🎊",
@@ -1797,27 +2345,39 @@ function launchConfetti() {
     ];
 
     for (let i = 0; i < 80; i++) {
-        const confetti = document.createElement("div");
+
+        const confetti =
+            document.createElement("div");
 
         confetti.className = "confetti";
 
         confetti.textContent =
-            emojis[Math.floor(Math.random() * emojis.length)];
+            emojis[
+                Math.floor(
+                    Math.random() * emojis.length
+                )
+            ];
 
-        confetti.style.left = Math.random() * 100 + "vw";
-        confetti.style.animationDelay = Math.random() * 2 + "s";
+        confetti.style.left =
+            Math.random() * 100 + "vw";
+
+        confetti.style.animationDelay =
+            Math.random() * 2 + "s";
 
         document.body.appendChild(confetti);
 
         setTimeout(() => {
+
             confetti.remove();
+
         }, 5000);
     }
 }
 
 </script>
 
-<!-- YouTube IFrame Player API -->
+<!-- YOUTUBE IFRAME PLAYER API -->
+
 <script src="https://www.youtube.com/iframe_api"></script>
 
 </body>
