@@ -601,6 +601,10 @@ p { font-size: 20px; }
 
 <audio id="noAudio" src="nejnej.mp4" preload="auto"></audio>
 
+<!-- BAKGRUNDSMUSIK UNDER SPELET -->
+<audio id="backgroundMusic" src="background.m4a"
+    preload="auto" loop></audio>
+
 <!-- YOUTUBE-MUSIK -->
 
 <div id="prizeMusicPlayer" aria-hidden="true"></div>
@@ -1270,6 +1274,69 @@ function stopPrizeMusic() {
 
 
 /* ==========================
+   BAKGRUNDSMUSIK UNDER SPELET
+========================== */
+
+let backgroundMusicWanted = false;
+let activeGameVideos = 0;
+
+/* Startar musiken när en svårighetsgrad har valts. */
+function startBackgroundMusic() {
+
+    const music = $("backgroundMusic");
+    if (!music) return;
+
+    backgroundMusicWanted = true;
+
+    if (activeGameVideos > 0 || gameOver) return;
+
+    const playPromise = music.play();
+
+    if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(error => {
+            console.warn("Bakgrundsmusiken kunde inte starta:", error);
+        });
+    }
+}
+
+/* Pausar musiken medan ett spelklipp spelas. */
+function pauseBackgroundMusicForVideo() {
+
+    activeGameVideos++;
+
+    const music = $("backgroundMusic");
+    if (music) music.pause();
+}
+
+/* Återupptar musiken när det sista aktiva klippet är färdigt. */
+function resumeBackgroundMusicAfterVideo() {
+
+    activeGameVideos = Math.max(0, activeGameVideos - 1);
+
+    if (
+        activeGameVideos === 0 &&
+        backgroundMusicWanted &&
+        !gameOver
+    ) {
+        startBackgroundMusic();
+    }
+}
+
+/* Stoppar musiken helt när spelet är slut. */
+function stopBackgroundMusic() {
+
+    backgroundMusicWanted = false;
+    activeGameVideos = 0;
+
+    const music = $("backgroundMusic");
+    if (!music) return;
+
+    music.pause();
+    music.currentTime = 0;
+}
+
+
+/* ==========================
    GEMENSAM VIDEOFUNKTION
 ========================== */
 
@@ -1283,6 +1350,8 @@ function playVideoSafely(video, timeoutMs = 60000) {
         }
 
         let finished = false;
+
+        pauseBackgroundMusicForVideo();
 
         const timeout = setTimeout(finish, timeoutMs);
 
@@ -1301,6 +1370,8 @@ function playVideoSafely(video, timeoutMs = 60000) {
             try {
                 video.pause();
             } catch (error) {}
+
+            resumeBackgroundMusicAfterVideo();
 
             resolve();
         }
@@ -1410,6 +1481,9 @@ function selectDifficulty(selected) {
 
     difficulty = selected;
 
+    // Musiken börjar direkt när spelaren väljer HARD, INSANE eller TERRIFYING.
+    startBackgroundMusic();
+
     $("difficultyModal").classList.remove("show");
 
     playerLives = livesByDifficulty[selected];
@@ -1458,6 +1532,9 @@ function startGame() {
     */
 
     primePrizeMusic();
+
+    // Säkerställ att bakgrundsmusiken spelar även vid omstart.
+    startBackgroundMusic();
 
     $("difficultyResult").classList.remove("show");
     $("gameOverModal").classList.remove("show");
@@ -2160,6 +2237,9 @@ async function endGame(won) {
     if (gameOver) return;
 
     gameOver = true;
+
+    // Spelets bakgrundsmusik stoppas helt när striden är över.
+    stopBackgroundMusic();
 
     busy = true;
 
