@@ -155,9 +155,130 @@
         50% { transform: rotate(3deg); }
     }
 
+    .container {
+        max-height: 92vh;
+        overflow-y: auto;
+    }
+
+    .question-title {
+        color: #ffff00;
+        font-size: clamp(22px, 4vw, 34px);
+        line-height: 1.25;
+        margin: 0 0 20px;
+        text-shadow: 2px 2px #ff00ff, 0 0 12px #00ffff;
+    }
+
+    .question-image {
+        display: block;
+        max-width: 100%;
+        width: auto;
+        max-height: 42vh;
+        height: auto;
+        object-fit: contain;
+        margin: 0 auto 20px;
+        border: 4px solid #00ffff;
+        box-shadow: 0 0 18px #00ffff, 0 0 28px #ff00ff;
+    }
+
+    .options {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        max-width: 620px;
+        margin: 0 auto;
+    }
+
+    .option-button {
+        padding: 14px 12px;
+        border: 3px solid #ffff00;
+        border-radius: 10px;
+        background: linear-gradient(180deg, #5b00a8, #26004d);
+        color: white;
+        font: bold clamp(18px, 3vw, 25px) "Courier New", monospace;
+        cursor: pointer;
+        box-shadow: 0 0 12px #ff00ff;
+    }
+
+    .option-button:hover {
+        background: linear-gradient(180deg, #ffff00, #ff8800);
+        color: #240044;
+        transform: scale(1.03);
+    }
+
+    .answer-form {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 15px;
+    }
+
+    .answer-form input {
+        min-width: 0;
+        width: min(100%, 360px);
+        padding: 14px;
+        border: 3px solid #00ffff;
+        border-radius: 8px;
+        font: 20px "Courier New", monospace;
+    }
+
+    .answer-form button, .retry-button {
+        padding: 13px 20px;
+        border: 3px solid #ffff00;
+        border-radius: 8px;
+        background: #a000a0;
+        color: white;
+        font: bold 18px "Courier New", monospace;
+        cursor: pointer;
+    }
+
+    .feedback {
+        min-height: 1.5em;
+        margin-top: 14px;
+        color: #00ffff;
+        font-size: 19px;
+        font-weight: bold;
+    }
+
+    /* Full-screen popup for the wrong-answer video */
+    .wrong-video-popup {
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: rgba(0, 0, 0, 0.88);
+    }
+
+    .wrong-video-popup[hidden] {
+        display: none;
+    }
+
+    .wrong-video-popup-content {
+        width: min(900px, 94vw);
+        max-height: 92vh;
+        padding: 18px;
+        overflow-y: auto;
+        border: 4px solid #ffff00;
+        border-radius: 14px;
+        background: rgba(15, 0, 45, 0.98);
+        box-shadow: 0 0 20px #00ffff, 0 0 40px #ff00ff;
+    }
+
+    .wrong-video {
+        display: block;
+        width: 100%;
+        max-height: 72vh;
+        margin: 0 auto;
+        background: #000;
+    }
+
     @media (max-width: 600px) {
         .container { padding: 25px 12px; }
         .start-button { padding: 16px 35px; }
+        .options { grid-template-columns: 1fr; }
     }
 </style>
 </head>
@@ -177,30 +298,107 @@
 
 <div class="overlay"></div>
 
-<div class="container">
-    <div class="decorations">🎅 🎄 ⭐ 🎁</div>
+<main class="container" id="gameContainer">
+    <section id="welcomeScreen">
+        <div class="decorations">🎅 🎄 ⭐ 🎁</div>
+        <h1>
+            HAPPY CHRISTMAS!<br>
+            Welcome to the<br>
+            SUPER Duper Awesome<br>
+            Christmas Game!!!
+        </h1>
+        <div class="welcome">🎄 Are you ready for some Christmas madness? 🎄</div>
+        <div class="start-text">Click Start to Start the Game!</div>
+        <button type="button" class="start-button" id="startButton">▶ START!</button>
+        <div class="decorations">❄️ 🎁 🦌 ❄️</div>
+    </section>
 
-    <h1>
-        HAPPY CHRISTMAS!<br>
-        Welcome to the<br>
-        SUPER Duper Awesome<br>
-        Christmas Game!!!
-    </h1>
+    <section id="quizScreen" hidden></section>
+</main>
 
-    <div class="welcome">
-        🎄 Are you ready for some Christmas madness? 🎄
-    </div>
+<script>
+    const welcomeScreen = document.getElementById('welcomeScreen');
+    const quizScreen = document.getElementById('quizScreen');
 
-    <div class="start-text">
-        Click Start to Start the Game!
-    </div>
+    document.getElementById('startButton').addEventListener('click', showFirstQuestion);
 
-    <a href="index.html" class="start-button">
-        ▶ START!
-    </a>
+    function showFirstQuestion() {
+        welcomeScreen.hidden = true;
+        quizScreen.hidden = false;
+        quizScreen.innerHTML = `
+            <h2 class="question-title">What kind of Christmas calendar did this cool woman get for christmas this year?</h2>
+            <img class="question-image" src="cool.jpeg" alt="The cool woman">
+            <div class="options">
+                <button class="option-button" type="button" data-answer="A">A. Bailey's</button>
+                <button class="option-button" type="button" data-answer="B">B. Sausage</button>
+                <button class="option-button" type="button" data-answer="C">C. Chocolate</button>
+                <button class="option-button" type="button" data-answer="D">D. Vegetables</button>
+            </div>
+            <div class="feedback" id="feedback" aria-live="polite"></div>
+        `;
 
-    <div class="decorations">❄️ 🎁 🦌 ❄️</div>
-</div>
+        quizScreen.querySelectorAll('[data-answer]').forEach(button => {
+            button.addEventListener('click', () => {
+                if (button.dataset.answer === 'C') {
+                    showSecondQuestion();
+                } else {
+                    playWrongAnswerVideo();
+                }
+            });
+        });
+    }
+
+    function playWrongAnswerVideo() {
+        quizScreen.innerHTML = `
+            <div class="wrong-video-popup" role="dialog" aria-modal="true" aria-labelledby="wrongVideoTitle">
+                <div class="wrong-video-popup-content">
+                    <h2 class="question-title" id="wrongVideoTitle">Wrong answer! Pick another option!</h2>
+                    <video class="wrong-video" id="wrongAnswerVideo" src="fel.mp4" autoplay playsinline controls></video>
+                    <div class="feedback" id="videoFeedback" aria-live="polite">The video is playing. Try again when it finishes.</div>
+                </div>
+            </div>
+        `;
+        const video = document.getElementById('wrongAnswerVideo');
+        video.addEventListener('ended', showFirstQuestion, { once: true });
+        video.addEventListener('error', () => {
+            document.getElementById('videoFeedback').textContent =
+                'Could not play fel.mp4. Check that it is in the same folder as Start.html.';
+            const retry = document.createElement('button');
+            retry.className = 'retry-button';
+            retry.textContent = 'Pick another option';
+            retry.addEventListener('click', showFirstQuestion);
+            quizScreen.appendChild(retry);
+        }, { once: true });
+        video.play().catch(() => {
+            document.getElementById('videoFeedback').textContent =
+                'Automatic playback was blocked. Press play to watch the clip, then choose another option.';
+            video.controls = true;
+        });
+    }
+
+    function showSecondQuestion() {
+        quizScreen.innerHTML = `
+            <h2 class="question-title">What fruits mentioned a song written by Hooja are missing?</h2>
+            <img class="question-image" src="banan.jpeg" alt="Banana image">
+            <form class="answer-form" id="fruitForm">
+                <input id="fruitAnswer" type="text" placeholder="Type your answer..." autocomplete="off" required>
+                <button type="submit">Submit</button>
+            </form>
+            <div class="feedback" id="fruitFeedback" aria-live="polite"></div>
+        `;
+
+        document.getElementById('fruitForm').addEventListener('submit', event => {
+            event.preventDefault();
+            const answer = document.getElementById('fruitAnswer').value;
+            if (answer.toLowerCase().includes('kiwi')) {
+                window.location.href = 'index.html';
+            } else {
+                document.getElementById('fruitFeedback').textContent =
+                    'Not quite! Your answer must contain the word kiwi. Try again!';
+            }
+        });
+    }
+</script>
 
 </body>
 </html>
