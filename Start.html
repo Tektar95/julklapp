@@ -378,7 +378,7 @@
 
     function showSecondQuestion() {
         quizScreen.innerHTML = `
-            <h2 class="question-title">What fruits mentioned in a song written by Hooja are missing from the picture?</h2>
+            <h2 class="question-title">What fruits mentioned a song written by Hooja are missing?</h2>
             <img class="question-image" src="banan.jpeg" alt="Banana image">
             <form class="answer-form" id="fruitForm">
                 <input id="fruitAnswer" type="text" placeholder="Type your answer..." autocomplete="off" required>
@@ -391,10 +391,33 @@
             event.preventDefault();
             const answer = document.getElementById('fruitAnswer').value;
             if (answer.toLowerCase().includes('kiwi')) {
-                window.location.href = 'index.html';
+                showThirdQuestion();
             } else {
                 document.getElementById('fruitFeedback').textContent =
-                    'Not quite! Your answer must contain the word kiwi. Try again!';
+                    'Not quite! Try again!';
+            }
+        });
+    }
+
+    function showThirdQuestion() {
+        quizScreen.innerHTML = `
+            <h2 class="question-title">Vilken av dessa julklappar är Theos, och vad är det i det/dem?</h2>
+            <img class="question-image" src="paket.jpg" alt="Julklappar">
+            <form class="answer-form" id="giftForm">
+                <input id="giftAnswer" type="text" placeholder="Skriv ditt svar här..." autocomplete="off" required>
+                <button type="submit">Skicka</button>
+            </form>
+            <div class="feedback" id="giftFeedback" aria-live="polite"></div>
+        `;
+
+        document.getElementById('giftForm').addEventListener('submit', event => {
+            event.preventDefault();
+            const answer = document.getElementById('giftAnswer').value.trim();
+            if (answer.length > 0) {
+                window.location.href = 'index.html';
+            } else {
+                document.getElementById('giftFeedback').textContent =
+                    'Skriv något i fältet för att fortsätta!';
             }
         });
     }
