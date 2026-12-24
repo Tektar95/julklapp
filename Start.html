@@ -4,293 +4,730 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SUPER Duper Awesome Christmas Game</title>
+
 <style>
-    * { box-sizing: border-box; }
-    body {
-        margin: 0; min-height: 100vh; overflow: hidden;
-        font-family: "Courier New", monospace; background: #080018;
-        color: white; display: flex; justify-content: center;
-        align-items: center; text-align: center;
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    overflow: hidden;
+    font-family: "Courier New", monospace;
+    background: #080018;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+.video-background {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    z-index: -2;
+    background: #080018;
+}
+
+.background-player-frame {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 177.78vh;
+    height: 100vh;
+    min-width: 100vw;
+    min-height: 56.25vw;
+    transform: translate(-50%, -50%);
+}
+
+.background-player-frame iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    pointer-events: none;
+}
+
+.overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 20, 0.58);
+    z-index: -1;
+}
+
+.container {
+    width: 90%;
+    max-width: 900px;
+    padding: 35px 20px;
+    border: 5px solid #fff;
+    outline: 5px solid #ff00ff;
+    background: rgba(15, 0, 45, 0.82);
+    box-shadow: 0 0 15px #00ffff, 0 0 35px #ff00ff, 0 0 65px #ff0000;
+    animation: borderGlow 2s infinite alternate;
+    max-height: 92vh;
+    overflow-y: auto;
+}
+
+h1 {
+    font-size: clamp(32px, 7vw, 65px);
+    line-height: 1.15;
+    color: #ffff00;
+    text-shadow: 4px 4px #ff00ff, 7px 7px #00ffff, 0 0 20px #ffff00;
+    animation: titlePulse 1.5s infinite alternate;
+    margin: 10px 0 25px;
+}
+
+.welcome {
+    font-size: clamp(19px, 3vw, 27px);
+    color: #00ffff;
+    text-shadow: 2px 2px #ff00ff;
+    margin-bottom: 35px;
+}
+
+.start-text {
+    font-size: clamp(18px, 3vw, 25px);
+    color: white;
+    margin-bottom: 25px;
+}
+
+.start-button {
+    display: inline-block;
+    padding: 20px 55px;
+    font-family: "Courier New", monospace;
+    font-size: clamp(28px, 5vw, 42px);
+    font-weight: bold;
+    color: #fff;
+    background: linear-gradient(180deg, #ff3333, #a00000);
+    border: 5px solid #ffff00;
+    border-radius: 12px;
+    text-shadow: 3px 3px #700000;
+    box-shadow: 0 8px 0 #650000, 0 0 15px #ff0000, 0 0 35px #ff00ff;
+    cursor: pointer;
+    animation: buttonFlash 0.8s infinite alternate;
+    transition: transform 0.15s;
+}
+
+.start-button:hover {
+    transform: scale(1.12);
+    background: linear-gradient(180deg, #ffff00, #ff8800);
+    color: #ff0000;
+    text-shadow: none;
+}
+
+.start-button:active {
+    transform: translateY(7px) scale(0.98);
+    box-shadow: 0 1px 0 #650000;
+}
+
+.decorations {
+    font-size: clamp(25px, 5vw, 42px);
+    margin: 20px 0;
+    animation: wobble 2s infinite;
+}
+
+@keyframes titlePulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.04); }
+}
+
+@keyframes buttonFlash {
+    from {
+        filter: brightness(1);
+        box-shadow: 0 8px 0 #650000, 0 0 15px #ff0000;
     }
-    .video-background {
-        position: fixed; inset: 0; overflow: hidden; z-index: -2;
-        background: #080018;
+    to {
+        filter: brightness(1.5);
+        box-shadow: 0 8px 0 #650000, 0 0 35px #ffff00;
     }
-    .video-background iframe {
-        position: absolute; top: 50%; left: 50%;
-        width: 177.78vh; height: 100vh;
-        min-width: 100vw; min-height: 56.25vw;
-        transform: translate(-50%, -50%); pointer-events: none;
-    }
-    .overlay {
-        position: fixed; inset: 0;
-        background: rgba(0, 0, 20, 0.58); z-index: -1;
-    }
+}
+
+@keyframes borderGlow {
+    from { outline-color: #ff00ff; }
+    to { outline-color: #00ffff; }
+}
+
+@keyframes wobble {
+    0%, 100% { transform: rotate(-3deg); }
+    50% { transform: rotate(3deg); }
+}
+
+.question-title {
+    color: #ffff00;
+    font-size: clamp(22px, 4vw, 34px);
+    line-height: 1.25;
+    margin: 0 0 20px;
+    text-shadow: 2px 2px #ff00ff, 0 0 12px #00ffff;
+}
+
+.question-image {
+    display: block;
+    max-width: 100%;
+    width: auto;
+    max-height: 42vh;
+    height: auto;
+    object-fit: contain;
+    margin: 0 auto 20px;
+    border: 4px solid #00ffff;
+    box-shadow: 0 0 18px #00ffff, 0 0 28px #ff00ff;
+}
+
+.options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    max-width: 620px;
+    margin: 0 auto;
+}
+
+.option-button {
+    padding: 14px 12px;
+    border: 3px solid #ffff00;
+    border-radius: 10px;
+    background: linear-gradient(180deg, #5b00a8, #26004d);
+    color: white;
+    font: bold clamp(18px, 3vw, 25px) "Courier New", monospace;
+    cursor: pointer;
+    box-shadow: 0 0 12px #ff00ff;
+}
+
+.option-button:hover {
+    background: linear-gradient(180deg, #ffff00, #ff8800);
+    color: #240044;
+    transform: scale(1.03);
+}
+
+.answer-form {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 15px;
+}
+
+.answer-form input {
+    min-width: 0;
+    width: min(100%, 360px);
+    padding: 14px;
+    border: 3px solid #00ffff;
+    border-radius: 8px;
+    font: 20px "Courier New", monospace;
+}
+
+.answer-form button,
+.retry-button {
+    padding: 13px 20px;
+    border: 3px solid #ffff00;
+    border-radius: 8px;
+    background: #a000a0;
+    color: white;
+    font: bold 18px "Courier New", monospace;
+    cursor: pointer;
+}
+
+.feedback {
+    min-height: 1.5em;
+    margin-top: 14px;
+    color: #00ffff;
+    font-size: 19px;
+    font-weight: bold;
+}
+
+.wrong-video-popup {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.88);
+}
+
+.wrong-video-popup-content {
+    width: min(900px, 94vw);
+    max-height: 92vh;
+    padding: 18px;
+    overflow-y: auto;
+    border: 4px solid #ffff00;
+    border-radius: 14px;
+    background: rgba(15, 0, 45, 0.98);
+    box-shadow: 0 0 20px #00ffff, 0 0 40px #ff00ff;
+}
+
+.wrong-video {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    background: #000;
+}
+
+@media (max-width: 600px) {
     .container {
-        width: 90%; max-width: 900px; padding: 35px 20px;
-        border: 5px solid #fff; outline: 5px solid #ff00ff;
-        background: rgba(15, 0, 45, 0.82);
-        box-shadow: 0 0 15px #00ffff, 0 0 35px #ff00ff, 0 0 65px #ff0000;
-        animation: borderGlow 2s infinite alternate;
-        max-height: 92vh; overflow-y: auto;
+        padding: 25px 12px;
     }
-    h1 {
-        font-size: clamp(32px, 7vw, 65px); line-height: 1.15;
-        color: #ffff00; text-shadow: 4px 4px #ff00ff, 7px 7px #00ffff, 0 0 20px #ffff00;
-        animation: titlePulse 1.5s infinite alternate; margin: 10px 0 25px;
-    }
-    .welcome { font-size: clamp(19px, 3vw, 27px); color: #00ffff; text-shadow: 2px 2px #ff00ff; margin-bottom: 35px; }
-    .start-text { font-size: clamp(18px, 3vw, 25px); color: white; margin-bottom: 25px; }
+
     .start-button {
-        display: inline-block; padding: 20px 55px;
-        font-family: "Courier New", monospace; font-size: clamp(28px, 5vw, 42px);
-        font-weight: bold; text-decoration: none; color: #fff;
-        background: linear-gradient(180deg, #ff3333, #a00000);
-        border: 5px solid #ffff00; border-radius: 12px;
-        text-shadow: 3px 3px #700000;
-        box-shadow: 0 8px 0 #650000, 0 0 15px #ff0000, 0 0 35px #ff00ff;
-        cursor: pointer; animation: buttonFlash 0.8s infinite alternate;
-        transition: transform 0.15s;
+        padding: 16px 35px;
     }
-    .start-button:hover { transform: scale(1.12); background: linear-gradient(180deg, #ffff00, #ff8800); color: #ff0000; text-shadow: none; }
-    .start-button:active { transform: translateY(7px) scale(0.98); box-shadow: 0 1px 0 #650000; }
-    .decorations { font-size: clamp(25px, 5vw, 42px); margin: 20px 0; animation: wobble 2s infinite; }
-    @keyframes titlePulse { from { transform: scale(1); } to { transform: scale(1.04); } }
-    @keyframes buttonFlash {
-        from { filter: brightness(1); box-shadow: 0 8px 0 #650000, 0 0 15px #ff0000; }
-        to { filter: brightness(1.5); box-shadow: 0 8px 0 #650000, 0 0 35px #ffff00; }
-    }
-    @keyframes borderGlow { from { outline-color: #ff00ff; } to { outline-color: #00ffff; } }
-    @keyframes wobble { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
-    .question-title {
-        color: #ffff00; font-size: clamp(22px, 4vw, 34px);
-        line-height: 1.25; margin: 0 0 20px;
-        text-shadow: 2px 2px #ff00ff, 0 0 12px #00ffff;
-    }
-    .question-image {
-        display: block; max-width: 100%; width: auto; max-height: 42vh;
-        height: auto; object-fit: contain; margin: 0 auto 20px;
-        border: 4px solid #00ffff; box-shadow: 0 0 18px #00ffff, 0 0 28px #ff00ff;
-    }
+
     .options {
-        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px; max-width: 620px; margin: 0 auto;
+        grid-template-columns: 1fr;
     }
-    .option-button {
-        padding: 14px 12px; border: 3px solid #ffff00; border-radius: 10px;
-        background: linear-gradient(180deg, #5b00a8, #26004d);
-        color: white; font: bold clamp(18px, 3vw, 25px) "Courier New", monospace;
-        cursor: pointer; box-shadow: 0 0 12px #ff00ff;
-    }
-    .option-button:hover { background: linear-gradient(180deg, #ffff00, #ff8800); color: #240044; transform: scale(1.03); }
-    .answer-form { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 15px; }
-    .answer-form input {
-        min-width: 0; width: min(100%, 360px); padding: 14px;
-        border: 3px solid #00ffff; border-radius: 8px;
-        font: 20px "Courier New", monospace;
-    }
-    .answer-form button, .retry-button {
-        padding: 13px 20px; border: 3px solid #ffff00; border-radius: 8px;
-        background: #a000a0; color: white; font: bold 18px "Courier New", monospace;
-        cursor: pointer;
-    }
-    .feedback { min-height: 1.5em; margin-top: 14px; color: #00ffff; font-size: 19px; font-weight: bold; }
-    .wrong-video-popup {
-        position: fixed; inset: 0; z-index: 20; display: flex;
-        align-items: center; justify-content: center; padding: 20px;
-        background: rgba(0, 0, 0, 0.88);
-    }
-    .wrong-video-popup-content {
-        width: min(900px, 94vw); max-height: 92vh; padding: 18px;
-        overflow-y: auto; border: 4px solid #ffff00; border-radius: 14px;
-        background: rgba(15, 0, 45, 0.98);
-        box-shadow: 0 0 20px #00ffff, 0 0 40px #ff00ff;
-    }
-    .wrong-video { width: 100%; aspect-ratio: 16 / 9; border: 0; background: #000; }
-    @media (max-width: 600px) {
-        .container { padding: 25px 12px; }
-        .start-button { padding: 16px 35px; }
-        .options { grid-template-columns: 1fr; }
-    }
+}
 </style>
 </head>
+
 <body>
+
+<!-- BACKGROUND MUSIC -->
 <div class="video-background">
-    <iframe
-        src="https://www.youtube.com/embed/kMLOHsmp5rM?start=47&autoplay=1&mute=1&controls=0&loop=1&playlist=kMLOHsmp5rM&playsinline=1"
-        title="Christmas background video"
-        frameborder="0"
-        allow="autoplay; encrypted-media; picture-in-picture"
-        allowfullscreen>
-    </iframe>
+    <div class="background-player-frame">
+        <div id="backgroundPlayer"></div>
+    </div>
 </div>
+
 <div class="overlay"></div>
 
 <main class="container" id="gameContainer">
+
     <section id="welcomeScreen">
+
         <div class="decorations">🎅 🎄 ⭐ 🎁</div>
+
         <h1>
             HAPPY CHRISTMAS!<br>
             Welcome to the<br>
             SUPER Duper Awesome<br>
             Christmas Game!!!
         </h1>
-        <div class="welcome">🎄 Are you ready for some Christmas madness? 🎄</div>
-        <div class="start-text">Click Start to Start the Game!</div>
-        <button type="button" class="start-button" id="startButton">▶ START!</button>
+
+        <div class="welcome">
+            🎄 Are you ready for some Christmas madness? 🎄
+        </div>
+
+        <div class="start-text">
+            Click Start to Start the Game!
+        </div>
+
+        <button type="button" class="start-button" id="startButton">
+            ▶ START!
+        </button>
+
         <div class="decorations">❄️ 🎁 🦌 ❄️</div>
+
     </section>
+
     <section id="quizScreen" hidden></section>
+
 </main>
 
 <script>
-    const welcomeScreen = document.getElementById('welcomeScreen');
-    const quizScreen = document.getElementById('quizScreen');
 
-    document.getElementById('startButton').addEventListener('click', showFirstQuestion);
+// ========================================
+// YOUTUBE PLAYER SETTINGS
+// ========================================
 
-    function showFirstQuestion() {
-        welcomeScreen.hidden = true;
-        quizScreen.hidden = false;
-        quizScreen.innerHTML = `
-            <h2 class="question-title">What kind of Christmas calendar did this cool woman get for christmas this year?</h2>
-            <img class="question-image" src="cool.jpeg" alt="The cool woman">
-            <div class="options">
-                <button class="option-button" type="button" data-answer="A">A. Bailey's</button>
-                <button class="option-button" type="button" data-answer="B">B. Sausage</button>
-                <button class="option-button" type="button" data-answer="C">C. Chocolate</button>
-                <button class="option-button" type="button" data-answer="D">D. Vegetables</button>
-            </div>
-            <div class="feedback" id="feedback" aria-live="polite"></div>
-        `;
+let backgroundPlayer = null;
+let wrongPlayer = null;
+let youtubeReady = false;
+let musicStarted = false;
 
-        quizScreen.querySelectorAll('[data-answer]').forEach(button => {
-            button.addEventListener('click', () => {
-                if (button.dataset.answer === 'C') {
-                    showSecondQuestion();
-                } else {
-                    playWrongAnswerVideo();
-                }
-            });
-        });
+// Load YouTube API only once
+(function loadYouTubeAPI() {
+
+    const tag = document.createElement('script');
+
+    tag.src = 'https://www.youtube.com/iframe_api';
+
+    document.head.appendChild(tag);
+
+})();
+
+// YouTube API callback
+window.onYouTubeIframeAPIReady = function() {
+
+    youtubeReady = true;
+
+    createBackgroundPlayer();
+
+};
+
+// ========================================
+// BACKGROUND MUSIC PLAYER
+// ========================================
+
+function createBackgroundPlayer() {
+
+    backgroundPlayer = new YT.Player('backgroundPlayer', {
+
+        width: '100%',
+        height: '100%',
+
+        videoId: 'kMLOHsmp5rM',
+
+        playerVars: {
+            autoplay: 0,
+            controls: 0,
+            start: 47,
+            loop: 1,
+            playlist: 'kMLOHsmp5rM',
+            playsinline: 1,
+            rel: 0
+        },
+
+        events: {
+
+            onReady: function(event) {
+
+                event.target.setVolume(75);
+
+                // Do not start music before START is pressed.
+            },
+
+            onError: function() {
+
+                console.log('Background music could not be loaded.');
+
+            }
+
+        }
+
+    });
+
+}
+
+// ========================================
+// START GAME AND MUSIC
+// ========================================
+
+const welcomeScreen = document.getElementById('welcomeScreen');
+const quizScreen = document.getElementById('quizScreen');
+
+document.getElementById('startButton').addEventListener('click', function() {
+
+    // Start music directly from the user's click.
+    if (backgroundPlayer && !musicStarted) {
+
+        backgroundPlayer.unMute();
+        backgroundPlayer.setVolume(75);
+        backgroundPlayer.playVideo();
+
+        musicStarted = true;
+
     }
 
-    function playWrongAnswerVideo() {
-        quizScreen.innerHTML = `
-            <div class="wrong-video-popup" role="dialog" aria-modal="true" aria-labelledby="wrongVideoTitle">
-                <div class="wrong-video-popup-content">
-                    <h2 class="question-title" id="wrongVideoTitle">Wrong answer! Pick another option!</h2>
-                    <div id="wrongAnswerPlayer" class="wrong-video"></div>
-                    <div class="feedback" id="videoFeedback" aria-live="polite">
-                        The video should start automatically. Turn on the sound using the YouTube player if you want audio.
-                    </div>
-                    <button class="retry-button" id="retryButton" type="button" hidden>Pick another option</button>
+    welcomeScreen.hidden = true;
+    quizScreen.hidden = false;
+
+    showFirstQuestion();
+
+});
+
+// ========================================
+// FIRST QUESTION
+// ========================================
+
+function showFirstQuestion() {
+
+    if (wrongPlayer) {
+        try {
+            wrongPlayer.destroy();
+        } catch(e) {}
+        wrongPlayer = null;
+    }
+
+    quizScreen.innerHTML = `
+
+        <h2 class="question-title">
+            What kind of Christmas calendar did this cool woman get for christmas this year?
+        </h2>
+
+        <img
+            class="question-image"
+            src="cool.jpeg"
+            alt="The cool woman"
+        >
+
+        <div class="options">
+
+            <button class="option-button" type="button" data-answer="A">
+                A. Bailey's
+            </button>
+
+            <button class="option-button" type="button" data-answer="B">
+                B. Sausage
+            </button>
+
+            <button class="option-button" type="button" data-answer="C">
+                C. Chocolate
+            </button>
+
+            <button class="option-button" type="button" data-answer="D">
+                D. Vegetables
+            </button>
+
+        </div>
+
+        <div class="feedback" id="feedback" aria-live="polite"></div>
+
+    `;
+
+    quizScreen.querySelectorAll('[data-answer]').forEach(button => {
+
+        button.addEventListener('click', function() {
+
+            if (button.dataset.answer === 'C') {
+
+                showSecondQuestion();
+
+            } else {
+
+                playWrongAnswerVideo();
+
+            }
+
+        });
+
+    });
+
+}
+
+// ========================================
+// WRONG ANSWER VIDEO
+// ========================================
+
+function playWrongAnswerVideo() {
+
+    quizScreen.innerHTML = `
+
+        <div class="wrong-video-popup" role="dialog" aria-modal="true">
+
+            <div class="wrong-video-popup-content">
+
+                <h2 class="question-title">
+                    Wrong answer! Pick another option!
+                </h2>
+
+                <div id="wrongAnswerPlayer" class="wrong-video"></div>
+
+                <div class="feedback" id="videoFeedback" aria-live="polite">
+                    The video should start automatically.
+                    Turn on the sound using the YouTube player if you want audio.
                 </div>
+
+                <button class="retry-button" id="retryButton" type="button" hidden>
+                    Pick another option
+                </button>
+
             </div>
-        `;
 
-        const feedback = document.getElementById('videoFeedback');
-        const retryButton = document.getElementById('retryButton');
+        </div>
 
-        // Load the official YouTube player API and create an embedded YouTube player.
-        // A normal HTML <video> element cannot play a youtu.be URL.
-        function createPlayer() {
-            if (!document.getElementById('wrongAnswerPlayer')) return;
+    `;
 
-            new YT.Player('wrongAnswerPlayer', {
-                width: '100%',
-                height: '100%',
-                videoId: '_nSvn54WCxY',
-                playerVars: {
-                    autoplay: 1,
-                    controls: 1,
-                    start: 88,
-                    playsinline: 1,
-                    rel: 0
+    const feedback = document.getElementById('videoFeedback');
+    const retryButton = document.getElementById('retryButton');
+
+    function createWrongPlayer() {
+
+        if (!document.getElementById('wrongAnswerPlayer')) return;
+
+        wrongPlayer = new YT.Player('wrongAnswerPlayer', {
+
+            width: '100%',
+            height: '100%',
+
+            videoId: '_nSvn54WCxY',
+
+            playerVars: {
+                autoplay: 1,
+                controls: 1,
+                start: 88,
+                playsinline: 1,
+                rel: 0
+            },
+
+            events: {
+
+                onReady: function(event) {
+
+                    // Keep the wrong-answer video muted
+                    // so the background music can continue.
+
+                    event.target.mute();
+                    event.target.playVideo();
+
                 },
-                events: {
-                    onReady: function(event) {
-                        // Muted autoplay is permitted by most browsers.
-                        event.target.mute();
-                        event.target.playVideo();
-                    },
-                    onStateChange: function(event) {
-                        // When the clip ends, return to the answer choices.
-                        if (event.data === YT.PlayerState.ENDED) {
-                            showFirstQuestion();
-                        }
-                    },
-                    onError: function() {
-                        feedback.textContent =
-                            'The YouTube video could not be loaded. Please check the internet connection or try again.';
-                        retryButton.hidden = false;
+
+                onStateChange: function(event) {
+
+                    if (event.data === YT.PlayerState.ENDED) {
+
+                        showFirstQuestion();
+
                     }
-                }
-            });
-        }
 
-        retryButton.addEventListener('click', showFirstQuestion);
+                },
 
-        if (window.YT && window.YT.Player) {
-            createPlayer();
-        } else {
-            // Avoid adding the YouTube API script more than once.
-            window.onYouTubeIframeAPIReady = createPlayer;
-            if (!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')) {
-                const tag = document.createElement('script');
-                tag.src = 'https://www.youtube.com/iframe_api';
-                tag.onerror = function() {
-                    feedback.textContent = 'Could not load the YouTube player. Check your internet connection.';
+                onError: function() {
+
+                    feedback.textContent =
+                        'The YouTube video could not be loaded. Please check your internet connection.';
+
                     retryButton.hidden = false;
-                };
-                document.head.appendChild(tag);
+
+                }
+
             }
+
+        });
+
+    }
+
+    retryButton.addEventListener('click', function() {
+
+        showFirstQuestion();
+
+    });
+
+    if (youtubeReady) {
+
+        createWrongPlayer();
+
+    } else {
+
+        feedback.textContent =
+            'Loading YouTube... Please wait a moment.';
+
+        const waitForYouTube = setInterval(function() {
+
+            if (youtubeReady) {
+
+                clearInterval(waitForYouTube);
+                createWrongPlayer();
+
+            }
+
+        }, 200);
+
+    }
+
+}
+
+// ========================================
+// SECOND QUESTION
+// ========================================
+
+function showSecondQuestion() {
+
+    quizScreen.innerHTML = `
+
+        <h2 class="question-title">
+            Which fruits mentioned in a song written by Hooja are missing?
+        </h2>
+
+        <img
+            class="question-image"
+            src="banan.jpeg"
+            alt="Banana image"
+        >
+
+        <form class="answer-form" id="fruitForm">
+
+            <input
+                id="fruitAnswer"
+                type="text"
+                placeholder="Type your answer..."
+                autocomplete="off"
+                required
+            >
+
+            <button type="submit">Submit</button>
+
+        </form>
+
+        <div class="feedback" id="fruitFeedback" aria-live="polite"></div>
+
+    `;
+
+    document.getElementById('fruitForm').addEventListener('submit', function(event) {
+
+        event.preventDefault();
+
+        const answer = document.getElementById('fruitAnswer').value;
+
+        if (answer.toLowerCase().includes('kiwi')) {
+
+            showThirdQuestion();
+
+        } else {
+
+            document.getElementById('fruitFeedback').textContent =
+                'Not quite! Try again!';
+
         }
-    }
 
-    function showSecondQuestion() {
-        quizScreen.innerHTML = `
-            <h2 class="question-title">Which fruits mentioned in a song written by Hooja are missing?</h2>
-            <img class="question-image" src="banan.jpeg" alt="Banana image">
-            <form class="answer-form" id="fruitForm">
-                <input id="fruitAnswer" type="text" placeholder="Type your answer..." autocomplete="off" required>
-                <button type="submit">Submit</button>
-            </form>
-            <div class="feedback" id="fruitFeedback" aria-live="polite"></div>
-        `;
+    });
 
-        document.getElementById('fruitForm').addEventListener('submit', event => {
-            event.preventDefault();
-            const answer = document.getElementById('fruitAnswer').value;
-            if (answer.toLowerCase().includes('kiwi')) {
-                showThirdQuestion();
-            } else {
-                document.getElementById('fruitFeedback').textContent = 'Not quite! Try again!';
-            }
-        });
-    }
+}
 
-    function showThirdQuestion() {
-        quizScreen.innerHTML = `
-            <h2 class="question-title">Vilken av dessa julklappar är Theos, och vad är det i det/dem?</h2>
-            <img class="question-image" src="paket.jpg" alt="Julklappar">
-            <form class="answer-form" id="giftForm">
-                <input id="giftAnswer" type="text" placeholder="Skriv ditt svar här..." autocomplete="off" required>
-                <button type="submit">Skicka</button>
-            </form>
-            <div class="feedback" id="giftFeedback" aria-live="polite"></div>
-        `;
+// ========================================
+// THIRD QUESTION
+// ========================================
 
-        document.getElementById('giftForm').addEventListener('submit', event => {
-            event.preventDefault();
-            const answer = document.getElementById('giftAnswer').value.trim();
-            if (answer.length > 0) {
-                window.location.href = 'index.html';
-            } else {
-                document.getElementById('giftFeedback').textContent = 'Skriv något i fältet för att fortsätta!';
-            }
-        });
-    }
+function showThirdQuestion() {
+
+    quizScreen.innerHTML = `
+
+        <h2 class="question-title">
+            Vilken av dessa julklappar är Theos, och vad är det i det/dem?
+        </h2>
+
+        <img
+            class="question-image"
+            src="paket.jpg"
+            alt="Julklappar"
+        >
+
+        <form class="answer-form" id="giftForm">
+
+            <input
+                id="giftAnswer"
+                type="text"
+                placeholder="Skriv ditt svar här..."
+                autocomplete="off"
+                required
+            >
+
+            <button type="submit">Skicka</button>
+
+        </form>
+
+        <div class="feedback" id="giftFeedback" aria-live="polite"></div>
+
+    `;
+
+    document.getElementById('giftForm').addEventListener('submit', function(event) {
+
+        event.preventDefault();
+
+        const answer = document.getElementById('giftAnswer').value.trim();
+
+        if (answer.length > 0) {
+
+            window.location.href = 'index.html';
+
+        } else {
+
+            document.getElementById('giftFeedback').textContent =
+                'Skriv något i fältet för att fortsätta!';
+
+        }
+
+    });
+
+}
+
 </script>
+
 </body>
 </html>
