@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>SUPER Duper Awesome Christmas Game</title>
 
 <style>
@@ -61,7 +62,9 @@ body {
     border: 5px solid #fff;
     outline: 5px solid #ff00ff;
     background: rgba(15, 0, 45, 0.82);
-    box-shadow: 0 0 15px #00ffff, 0 0 35px #ff00ff, 0 0 65px #ff0000;
+    box-shadow: 0 0 15px #00ffff,
+                0 0 35px #ff00ff,
+                0 0 65px #ff0000;
     animation: borderGlow 2s infinite alternate;
     max-height: 92vh;
     overflow-y: auto;
@@ -71,7 +74,9 @@ h1 {
     font-size: clamp(32px, 7vw, 65px);
     line-height: 1.15;
     color: #ffff00;
-    text-shadow: 4px 4px #ff00ff, 7px 7px #00ffff, 0 0 20px #ffff00;
+    text-shadow: 4px 4px #ff00ff,
+                 7px 7px #00ffff,
+                 0 0 20px #ffff00;
     animation: titlePulse 1.5s infinite alternate;
     margin: 10px 0 25px;
 }
@@ -95,12 +100,15 @@ h1 {
     font-family: "Courier New", monospace;
     font-size: clamp(28px, 5vw, 42px);
     font-weight: bold;
+    text-decoration: none;
     color: #fff;
     background: linear-gradient(180deg, #ff3333, #a00000);
     border: 5px solid #ffff00;
     border-radius: 12px;
     text-shadow: 3px 3px #700000;
-    box-shadow: 0 8px 0 #650000, 0 0 15px #ff0000, 0 0 35px #ff00ff;
+    box-shadow: 0 8px 0 #650000,
+                0 0 15px #ff0000,
+                0 0 35px #ff00ff;
     cursor: pointer;
     animation: buttonFlash 0.8s infinite alternate;
     transition: transform 0.15s;
@@ -287,6 +295,7 @@ h1 {
 
 <div class="overlay"></div>
 
+<!-- GAME -->
 <main class="container" id="gameContainer">
 
     <section id="welcomeScreen">
@@ -322,17 +331,19 @@ h1 {
 
 <script>
 
-// ========================================
-// YOUTUBE PLAYER SETTINGS
-// ========================================
+// ==========================================
+// YOUTUBE API
+// ==========================================
 
 let backgroundPlayer = null;
 let wrongPlayer = null;
+
 let youtubeReady = false;
 let musicStarted = false;
+let userHasInteracted = false;
 
-// Load YouTube API only once
-(function loadYouTubeAPI() {
+// Load YouTube API
+(function() {
 
     const tag = document.createElement('script');
 
@@ -342,7 +353,11 @@ let musicStarted = false;
 
 })();
 
-// YouTube API callback
+
+// ==========================================
+// YOUTUBE API READY
+// ==========================================
+
 window.onYouTubeIframeAPIReady = function() {
 
     youtubeReady = true;
@@ -351,9 +366,10 @@ window.onYouTubeIframeAPIReady = function() {
 
 };
 
-// ========================================
-// BACKGROUND MUSIC PLAYER
-// ========================================
+
+// ==========================================
+// BACKGROUND MUSIC
+// ==========================================
 
 function createBackgroundPlayer() {
 
@@ -365,22 +381,36 @@ function createBackgroundPlayer() {
         videoId: 'kMLOHsmp5rM',
 
         playerVars: {
-            autoplay: 0,
+
+            autoplay: 1,
             controls: 0,
             start: 47,
             loop: 1,
             playlist: 'kMLOHsmp5rM',
             playsinline: 1,
+            mute: 1,
             rel: 0
+
         },
 
         events: {
 
             onReady: function(event) {
 
-                event.target.setVolume(75);
+                // Start music immediately when the page loads.
+                // Muted autoplay is generally permitted on mobile.
 
-                // Do not start music before START is pressed.
+                event.target.mute();
+                event.target.setVolume(75);
+                event.target.playVideo();
+
+                // If the visitor has already interacted,
+                // try to activate sound.
+
+                if (userHasInteracted) {
+                    activateMusic();
+                }
+
             },
 
             onError: function() {
@@ -395,25 +425,60 @@ function createBackgroundPlayer() {
 
 }
 
-// ========================================
-// START GAME AND MUSIC
-// ========================================
+
+// ==========================================
+// ACTIVATE MUSIC AFTER FIRST INTERACTION
+// ==========================================
+
+function activateMusic() {
+
+    userHasInteracted = true;
+
+    if (!backgroundPlayer || musicStarted) {
+        return;
+    }
+
+    backgroundPlayer.unMute();
+    backgroundPlayer.setVolume(75);
+    backgroundPlayer.playVideo();
+
+    musicStarted = true;
+
+}
+
+
+// First touch or click anywhere on the page
+document.addEventListener('pointerdown', function() {
+
+    activateMusic();
+
+}, { once: true });
+
+
+// Keyboard interaction also activates sound
+document.addEventListener('keydown', function() {
+
+    activateMusic();
+
+}, { once: true });
+
+
+// ==========================================
+// GAME ELEMENTS
+// ==========================================
 
 const welcomeScreen = document.getElementById('welcomeScreen');
 const quizScreen = document.getElementById('quizScreen');
 
+
+// ==========================================
+// START GAME
+// ==========================================
+
 document.getElementById('startButton').addEventListener('click', function() {
 
-    // Start music directly from the user's click.
-    if (backgroundPlayer && !musicStarted) {
-
-        backgroundPlayer.unMute();
-        backgroundPlayer.setVolume(75);
-        backgroundPlayer.playVideo();
-
-        musicStarted = true;
-
-    }
+    // Music is NOT restarted here.
+    // It should already be playing in the background.
 
     welcomeScreen.hidden = true;
     quizScreen.hidden = false;
@@ -422,17 +487,23 @@ document.getElementById('startButton').addEventListener('click', function() {
 
 });
 
-// ========================================
+
+// ==========================================
 // FIRST QUESTION
-// ========================================
+// ==========================================
 
 function showFirstQuestion() {
 
+    // Remove previous wrong-answer video if necessary.
+
     if (wrongPlayer) {
+
         try {
             wrongPlayer.destroy();
         } catch(e) {}
+
         wrongPlayer = null;
+
     }
 
     quizScreen.innerHTML = `
@@ -491,9 +562,10 @@ function showFirstQuestion() {
 
 }
 
-// ========================================
+
+// ==========================================
 // WRONG ANSWER VIDEO
-// ========================================
+// ==========================================
 
 function playWrongAnswerVideo() {
 
@@ -503,18 +575,22 @@ function playWrongAnswerVideo() {
 
             <div class="wrong-video-popup-content">
 
-                <h2 class="question-title">
+                <h2 class="question-title" id="wrongVideoTitle">
                     Wrong answer! Pick another option!
                 </h2>
 
                 <div id="wrongAnswerPlayer" class="wrong-video"></div>
 
                 <div class="feedback" id="videoFeedback" aria-live="polite">
-                    The video should start automatically.
-                    Turn on the sound using the YouTube player if you want audio.
+                    Loading video...
                 </div>
 
-                <button class="retry-button" id="retryButton" type="button" hidden>
+                <button
+                    class="retry-button"
+                    id="retryButton"
+                    type="button"
+                    hidden
+                >
                     Pick another option
                 </button>
 
@@ -529,7 +605,9 @@ function playWrongAnswerVideo() {
 
     function createWrongPlayer() {
 
-        if (!document.getElementById('wrongAnswerPlayer')) return;
+        if (!document.getElementById('wrongAnswerPlayer')) {
+            return;
+        }
 
         wrongPlayer = new YT.Player('wrongAnswerPlayer', {
 
@@ -539,22 +617,28 @@ function playWrongAnswerVideo() {
             videoId: '_nSvn54WCxY',
 
             playerVars: {
+
                 autoplay: 1,
                 controls: 1,
                 start: 88,
                 playsinline: 1,
                 rel: 0
+
             },
 
             events: {
 
                 onReady: function(event) {
 
-                    // Keep the wrong-answer video muted
-                    // so the background music can continue.
+                    // Wrong-answer video is muted.
+                    // This allows the background music to continue
+                    // where the browser permits simultaneous playback.
 
                     event.target.mute();
                     event.target.playVideo();
+
+                    feedback.textContent =
+                        'The video is playing!';
 
                 },
 
@@ -583,11 +667,13 @@ function playWrongAnswerVideo() {
 
     }
 
+
     retryButton.addEventListener('click', function() {
 
         showFirstQuestion();
 
     });
+
 
     if (youtubeReady) {
 
@@ -595,15 +681,17 @@ function playWrongAnswerVideo() {
 
     } else {
 
-        feedback.textContent =
-            'Loading YouTube... Please wait a moment.';
+        feedback.textContent = 'Loading YouTube...';
 
         const waitForYouTube = setInterval(function() {
 
             if (youtubeReady) {
 
                 clearInterval(waitForYouTube);
-                createWrongPlayer();
+
+                if (document.getElementById('wrongAnswerPlayer')) {
+                    createWrongPlayer();
+                }
 
             }
 
@@ -613,9 +701,10 @@ function playWrongAnswerVideo() {
 
 }
 
-// ========================================
+
+// ==========================================
 // SECOND QUESTION
-// ========================================
+// ==========================================
 
 function showSecondQuestion() {
 
@@ -670,9 +759,10 @@ function showSecondQuestion() {
 
 }
 
-// ========================================
+
+// ==========================================
 // THIRD QUESTION
-// ========================================
+// ==========================================
 
 function showThirdQuestion() {
 
