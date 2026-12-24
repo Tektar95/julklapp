@@ -599,6 +599,32 @@ p { font-size: 20px; }
 
 <body>
 
+<script>
+/*
+  Skydd: reward.html ska bara öppnas genom navigering från vinst.html.
+  För att detta ska fungera behöver vinst.html ligga på samma webbplats
+  och länka/redirecta direkt till reward.html.
+*/
+(function () {
+    const referrer = document.referrer;
+    let cameFromWinPage = false;
+
+    try {
+        const referrerUrl = new URL(referrer);
+        cameFromWinPage =
+            referrerUrl.origin === window.location.origin &&
+            /\/vinst\.html$/i.test(referrerUrl.pathname);
+    } catch (error) {
+        cameFromWinPage = false;
+    }
+
+    if (!cameFromWinPage) {
+        window.location.replace("fuskare.html");
+    }
+})();
+</script>
+
+
 <audio id="noAudio" src="nejnej.mp4" preload="auto"></audio>
 
 <!-- BAKGRUNDSMUSIK UNDER SPELET -->
