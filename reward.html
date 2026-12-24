@@ -1351,7 +1351,8 @@ function playVideoSafely(video, timeoutMs = 60000) {
 
         let finished = false;
 
-        pauseBackgroundMusicForVideo();
+        // Bakgrundsmusiken ska fortsätta spela även medan videoklipp visas.
+        // Därför pausas den inte här.
 
         const timeout = setTimeout(finish, timeoutMs);
 
@@ -1371,7 +1372,7 @@ function playVideoSafely(video, timeoutMs = 60000) {
                 video.pause();
             } catch (error) {}
 
-            resumeBackgroundMusicAfterVideo();
+            // Låt background.m4a fortsätta oavbrutet efter videoklippet.
 
             resolve();
         }
@@ -1674,11 +1675,12 @@ async function playTheoAnimation(action) {
         video.onerror = null;
         video.onabort = null;
 
+        // Byt källa och tvinga webbläsaren att läsa in den nya videofilen.
+        // Utan load() kan samma videoelement ibland fortsätta använda föregående klipp.
         video.src = files[action];
+        video.load();
 
         video.classList.add("show");
-
-        video.currentTime = 0;
 
         await playVideoSafely(video, 15000);
 
